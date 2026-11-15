@@ -3,6 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 # Decisiones
 - **Stack:** Astro 7 + Tailwind CSS 4 (vía `@tailwindcss/vite`) + TypeScript estricto (macOS, Node 24).
 - **Ubicación:** `/Users/sunny/gow2-portfolio` (separado del repo de Unity `DontPetMe`).
+- **Repositorio:** https://github.com/IIsunnyII/portafolio (público, rama `main`). El token de `gh` está en el llavero de macOS: los comandos `gh`/`git push` deben correr en la terminal del usuario (`run_in_terminal`), no en el Bash aislado.
 - **Entorno del Agente:** MCPs (GitHub, Figma, Chrome DevTools); Skills `frontend-design`, `web-design-guidelines`, `systematic-debugging`, `clean-git-attribution` (commits sin firma de IA).
 - **Escalabilidad:** Estructura preparada para SDD (`specs/`, `docs/`).
 - **Temática:** Réplica del menú de *Gears of War 2*, con la imagen de fondo que aportó el usuario (Crimson Omen en piedra).
