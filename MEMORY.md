@@ -33,4 +33,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - [ ] Auditoría de accesibilidad/contraste (`web-design-guidelines`).
 - [x] Datos reales cargados desde el CV (perfil, experiencia Moria MKT, formación UT Cancún + Cisco, habilidades). Se añadió `education` al modelo y la sección «Formación» en SkillsView.
 - [x] GitHub del usuario: https://github.com/IIsunnyII (en Contacto y Redes).
-- [ ] Pendiente del usuario: URL de LinkedIn, foto (`public/assets/avatar.jpg`), confirmar proyecto Don't Pet Me y si incluir Video-Game-Tournament-System. Teléfono y dirección del CV se omitieron a propósito (privacidad).
+- [x] Foto del usuario en `public/assets/avatar.jpg` (recorte 480×480 centrado en la cara; en B/N sin tinte rojo, sólo viñeta neutra — el usuario pidió quitar el filtro rojo).
+- [ ] Pendiente del usuario: URL de LinkedIn, URL de itch.io, confirmar proyecto Don't Pet Me y si incluir Video-Game-Tournament-System. Teléfono y dirección del CV se omitieron a propósito (privacidad).

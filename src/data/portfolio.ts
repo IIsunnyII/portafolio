@@ -77,6 +77,7 @@ export const profile: Profile = {
   summary:
     'Desarrollador backend enfocado en el diseño y desarrollo de bases de datos. Realizo pruebas para garantizar el correcto funcionamiento de cada sistema, creo wireframes y prototipos, y mantengo una comunicación clara para entregar los proyectos a tiempo. Actualmente curso la Ingeniería en Desarrollo de Software y Gestión en la Universidad Tecnológica de Cancún.',
   status: 'Abierto a nuevas oportunidades',
+  avatar: '/assets/avatar.jpg',
 };
 
 export const projects: Project[] = [
