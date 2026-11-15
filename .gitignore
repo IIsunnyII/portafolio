@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Configuración local del entorno (no forma parte del sitio)
+.agents/
+.claude/
+.vscode/
+
+# Carpetas reservadas para SDD (se versionarán cuando tengan contenido)
+docs/
+specs/
