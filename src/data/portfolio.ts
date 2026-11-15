@@ -22,6 +22,8 @@ export interface Profile {
   /** Estado mostrado en el HUD (p. ej. disponibilidad) */
   status: string;
   avatar?: string;
+  /** Descripción corta (≤155 caracteres) para buscadores y vistas previas */
+  metaDescription: string;
 }
 
 export interface Project {
@@ -78,6 +80,8 @@ export const profile: Profile = {
     'Desarrollador backend enfocado en el diseño y desarrollo de bases de datos. Realizo pruebas para garantizar el correcto funcionamiento de cada sistema, creo wireframes y prototipos, y mantengo una comunicación clara para entregar los proyectos a tiempo. Actualmente curso la Ingeniería en Desarrollo de Software y Gestión en la Universidad Tecnológica de Cancún.',
   status: 'Abierto a nuevas oportunidades',
   avatar: '/assets/avatar.jpg',
+  metaDescription:
+    'Ahuizotl Morales, desarrollador backend en Cancún: bases de datos, C#/.NET, Python y desarrollo web. Proyectos, experiencia y contacto.',
 };
 
 export const projects: Project[] = [

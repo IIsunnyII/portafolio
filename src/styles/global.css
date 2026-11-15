@@ -4,7 +4,7 @@
 @theme {
   --color-omen: #8b0000;
   --color-omen-bright: #c1121f;
-  --color-hud: #e0262b;
+  --color-hud: #ff4048;
   --color-steel-950: #0a0a0b;
   --color-steel-900: #141416;
   --color-steel-800: #1f2023;
@@ -21,7 +21,7 @@
   --font-condensed: "Saira Condensed", "Eurostile Condensed", "Rajdhani", ui-sans-serif, sans-serif;
 
   --color-select: #ff4d1f;
-  --color-menu-idle: #8d8e91;
+  --color-menu-idle: #b4b5b8;
   /* Fuentes auto-alojadas vía @fontsource (importadas en Layout.astro) */
 }
 
@@ -195,6 +195,14 @@ body {
     border-top: 1px solid rgb(216 210 196 / 0.18);
     box-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
     backdrop-filter: blur(4px);
+  }
+
+  /* En móvil el desenfoque cuesta más de lo que aporta: fondo más opaco en su lugar */
+  @media (max-width: 767px), (pointer: coarse) {
+    .controls-bar {
+      backdrop-filter: none;
+      background: rgb(0 0 0 / 0.85);
+    }
   }
 
   .boot-in {

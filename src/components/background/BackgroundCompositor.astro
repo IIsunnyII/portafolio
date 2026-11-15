@@ -127,7 +127,8 @@ const embers = Array.from({ length: 30 }, () => ({
   /* Oscurece el lado izquierdo (menú) y los bordes */
   .vignette {
     background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.4) 32%, transparent 55%),
+      /* Velo más denso tras el menú para garantizar contraste AA sobre el fuego */
+      linear-gradient(90deg, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.62) 28%, rgb(0 0 0 / 0.25) 44%, transparent 60%),
       linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, transparent 18%, transparent 75%, rgb(0 0 0 / 0.6) 100%),
       radial-gradient(ellipse 90% 90% at 55% 45%, transparent 55%, rgb(0 0 0 / 0.7) 100%);
   }
@@ -141,6 +142,28 @@ const embers = Array.from({ length: 30 }, () => ({
       background:
         linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.35) 40%, rgb(0 0 0 / 0.75)),
         radial-gradient(ellipse 90% 80% at 50% 40%, transparent 40%, rgb(0 0 0 / 0.8) 100%);
+    }
+  }
+
+  /* Capas animadas en su propia capa de composición */
+  .base,
+  .fire,
+  .smoke,
+  .grain {
+    will-change: transform;
+  }
+
+  /* Móvil / táctil: menos trabajo de GPU y batería */
+  @media (max-width: 767px), (pointer: coarse) {
+    .base,
+    .smoke,
+    .grain {
+      animation: none;
+      will-change: auto;
+    }
+
+    .ember:nth-child(2n) {
+      display: none;
     }
   }
 

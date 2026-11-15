@@ -39,9 +39,21 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
     <span class="signal" aria-hidden="true"></span>
   </div>
 
+  <!--
+    Todos los paneles comparten la misma celda de grid: el contenedor mide siempre
+    lo que el panel más alto, así cambiar de sección no altera la altura del HUD
+    (antes el menú se re-centraba y oscilaba bajo el cursor).
+  -->
+  <div class="panels">
   {
     items.map((item, i) => (
-      <div class="panel py-5" data-hud-panel data-id={item.id} hidden={i !== 0}>
+      <div
+        class="panel py-5"
+        data-hud-panel
+        data-id={item.id}
+        data-off={i !== 0 ? '' : undefined}
+        aria-hidden={i !== 0 ? 'true' : undefined}
+      >
         <p class="font-condensed text-xs font-semibold tracking-[0.35em] text-select uppercase">Sección {pad(i + 1)} — {item.codename}</p>
         <h2 class="mt-1 font-heading text-[1.75rem] font-semibold tracking-wide text-bone uppercase sm:text-[2.1rem]">{item.section}</h2>
         <p id={`hud-${item.id}-desc`} class="mt-3 text-lg leading-snug text-bone/85">
@@ -59,6 +71,7 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
       </div>
     ))
   }
+  </div>
 
   <div class="rule">
     <span class="line" aria-hidden="true"></span>
@@ -75,6 +88,13 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
     background: linear-gradient(90deg, rgb(8 4 4 / 0.82), rgb(8 4 4 / 0.62));
     backdrop-filter: blur(2px);
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+  }
+
+  @media (max-width: 767px), (pointer: coarse) {
+    .intel {
+      backdrop-filter: none;
+      background: rgb(8 4 4 / 0.85);
+    }
   }
 
   .rule {
@@ -118,7 +138,19 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
     animation: blink 1.4s steps(2) infinite;
   }
 
-  .panel:not([hidden]) {
+  .panels {
+    display: grid;
+  }
+
+  .panel {
+    grid-area: 1 / 1;
+  }
+
+  .panel[data-off] {
+    visibility: hidden;
+  }
+
+  .panel:not([data-off]) {
     animation: hud-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 

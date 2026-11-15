@@ -20,7 +20,7 @@ const views: Record<MenuId, typeof AboutView> = {
 };
 ---
 
-<Layout title={`${profile.name} — ${profile.role}`} description={profile.summary}>
+<Layout title={`${profile.name} — ${profile.role}`} description={profile.metaDescription}>
   <BackgroundCompositor />
 
   <div class="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col px-4 sm:px-8 lg:px-14">

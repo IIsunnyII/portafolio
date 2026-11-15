@@ -15,6 +15,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Contacto:** cada `SocialLink` tiene `button` (A/X/Y) y `handle`; dentro de una vista, A/X/Y (teclado o mando) activan `[data-shortcut]`. War Journal muestra «×N» = proyectos que usan esa tecnología (no niveles inventados).
 - **Controles:** ↑↓/W S navegar · Enter (A) entrar · Esc/Retroceso (B) volver · Q/E o RePág/AvPág (LB/RB) cambiar sección · Gamepad API (D-pad, stick, A, B, LB, RB).
 - **Fuentes:** auto-alojadas con `@fontsource` (no CDN de Google): Oswald 500–700 (`font-heading`: h1, menú, títulos del HUD y de las vistas), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
+- **Accesibilidad (AA):** `--color-hud` #ff4048 (5,5:1) y `--color-menu-idle` #b4b5b8 + velo oscuro tras el menú en la viñeta (≈6,5:1 sobre fuego). No volver a #e0262b / #8d8e91 (fallaban).
+- **SEO/redes:** Layout emite description corta (`profile.metaDescription`), theme-color, Open Graph y Twitter. `og:image` = `public/og-image.jpg` (regenerar con `npm run og`, usa Swift + Oswald). Al publicar, configurar `site` en `astro.config.mjs` para que las URLs sean absolutas (canonical, og:url, og:image).
+- **Iconos:** `favicon.svg` propio (flecha de selección) + `apple-touch-icon.png` 180×180. Se eliminó `favicon.ico` de Astro.
+- **Rendimiento móvil:** con `max-width:767px` o `pointer:coarse` se desactivan animaciones de fondo/humo/grano, la mitad de las brasas y los `backdrop-filter`.
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
 - **Menú:** sólo nombres en español (sin etiquetas en inglés ni subtítulos): Acerca de Mí · Proyectos · Habilidades y Experiencia · Contacto y Redes. El HUD y las vistas usan «Sección 0N» como antetítulo.
 
@@ -23,6 +27,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - El preflight de Tailwind pone `margin: 0` a `<dialog>`: añadir `margin: auto` para centrarlo. No poner clases `flex/grid` en el `<dialog>` (anulan el `display: none` cerrado); usar un contenedor interno.
 - Las capturas justo tras abrir un dialog salen vacías por la animación de entrada (0,4 s): esperar ~1 s antes de validar.
 - El navegador del panel no resuelve Google Fonts → usar `@fontsource`.
+- Los paneles del HUD comparten celda de grid y se ocultan con `data-off` (visibility) + `aria-hidden`, NO con `hidden`: si el HUD cambia de altura, la fila centrada re-centra el menú y el hover oscila entre ítems. Validar con un PerformanceObserver de `layout-shift` (debe dar 0).
+- Hover con el foco de teclado en el menú mueve también el foco (si no, Enter abría el ítem enfocado y no el resaltado).
 - Al cerrar un `<dialog>`, el navegador devuelve el foco al elemento previo y su `focus` reescribe el índice activo: en `cycle()` calcular el destino antes de cerrar y enfocar el ítem destino antes de abrir.
 - Servidor: `npx astro dev --background` (puerto 4321); `npx astro dev stop` para detenerlo.
 

@@ -27,7 +27,13 @@ export function initMenu(): void {
       if (active) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     });
-    panels.forEach((p) => (p.hidden = p.dataset.id !== id));
+    // Los paneles se ocultan con visibility (no display) para que el HUD no cambie de altura.
+    panels.forEach((p) => {
+      const on = p.dataset.id === id;
+      p.toggleAttribute('data-off', !on);
+      if (on) p.removeAttribute('aria-hidden');
+      else p.setAttribute('aria-hidden', 'true');
+    });
     if (focus) items[index]?.focus({ preventScroll: true });
   }
 
@@ -98,7 +104,12 @@ export function initMenu(): void {
 
   // Ratón / táctil sobre los elementos del menú
   items.forEach((el, i) => {
-    el.addEventListener('pointerenter', () => setActive(i, false));
+    el.addEventListener('pointerenter', () => {
+      // Si el foco de teclado está en el menú, moverlo con el ratón: así Enter abre
+      // el ítem resaltado y no el que conservaba el foco.
+      const keyboardInMenu = items.includes(document.activeElement as HTMLButtonElement);
+      setActive(i, keyboardInMenu);
+    });
     el.addEventListener('focus', () => setActive(i, false));
     el.addEventListener('click', () => open(i));
   });
