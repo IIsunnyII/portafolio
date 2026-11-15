@@ -1,0 +1,75 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BackgroundCompositor from '../components/background/BackgroundCompositor.astro';
+import MainMenu from '../components/menu/MainMenu.astro';
+import HudPanel from '../components/hud/HudPanel.astro';
+import ControlsBar from '../components/ui/ControlsBar.astro';
+import ViewShell from '../components/views/ViewShell.astro';
+import AboutView from '../components/views/AboutView.astro';
+import ProjectsView from '../components/views/ProjectsView.astro';
+import SkillsView from '../components/views/SkillsView.astro';
+import ContactView from '../components/views/ContactView.astro';
+import { menu, profile } from '../data/portfolio';
+import type { MenuId } from '../data/portfolio';
+
+const views: Record<MenuId, typeof AboutView> = {
+  about: AboutView,
+  projects: ProjectsView,
+  skills: SkillsView,
+  contact: ContactView,
+};
+---
+
+<Layout title={`${profile.name} — ${profile.role}`} description={profile.summary}>
+  <BackgroundCompositor />
+
+  <div class="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col px-4 sm:px-8 lg:px-14">
+    <header class="boot-in flex items-start justify-between gap-4 pt-6 sm:pt-10">
+      <div>
+        <h1 class="metal-text font-display text-4xl leading-none font-bold tracking-[0.08em] uppercase sm:text-6xl">
+          {profile.name}
+        </h1>
+        <p class="mt-3 flex items-center gap-3 font-display text-sm font-semibold tracking-[0.4em] text-hud uppercase sm:text-base">
+          <span class="h-0.5 w-10 bg-hud" aria-hidden="true"></span>
+          {profile.role}
+        </p>
+      </div>
+      <p class="hidden items-center gap-2 border border-steel-600/50 bg-black/50 px-3 py-1.5 font-display text-xs tracking-[0.25em] uppercase md:flex">
+        <span class="h-2 w-2 rounded-full bg-[#3f9b2f] shadow-[0_0_8px_#3f9b2f]" aria-hidden="true"></span>
+        En línea · {profile.location}
+      </p>
+    </header>
+
+    <main class="grid flex-1 content-center gap-8 py-10 lg:grid-cols-[minmax(320px,460px)_minmax(320px,440px)] lg:justify-between lg:gap-16">
+      <MainMenu items={menu} />
+      <div class="lg:self-end">
+        <HudPanel items={menu} />
+      </div>
+    </main>
+
+    <footer class="boot-in border-t border-steel-600/40 py-4" style="animation-delay:.6s">
+      <div class="hidden sm:block">
+        <ControlsBar mode="menu" />
+      </div>
+      <p class="text-center font-display text-xs tracking-[0.3em] text-steel-400 uppercase sm:hidden">
+        Toca una opción para entrar
+      </p>
+    </footer>
+  </div>
+
+  {
+    menu.map((item) => {
+      const View = views[item.id];
+      return (
+        <ViewShell id={item.id} label={item.label} title={item.section}>
+          <View />
+        </ViewShell>
+      );
+    })
+  }
+</Layout>
+
+<script>
+  import { initMenu } from '../scripts/menu';
+  initMenu();
+</script>

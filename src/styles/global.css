@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Tokens de tema — paleta Crimson Omen / industrial */
+@theme {
+  --color-omen: #8b0000;
+  --color-omen-bright: #c1121f;
+  --color-hud: #e0262b;
+  --color-steel-950: #0a0a0b;
+  --color-steel-900: #141416;
+  --color-steel-800: #1f2023;
+  --color-steel-600: #3a3c41;
+  --color-steel-400: #8a8d94;
+  --color-bone: #d8d2c4;
+
+  --font-display: "Chakra Petch", "Eurostile", "Rajdhani", ui-sans-serif, sans-serif;
+  --font-body: "Rajdhani", "Chakra Petch", ui-sans-serif, sans-serif;
+  /* Fuentes auto-alojadas vía @fontsource (importadas en Layout.astro) */
+}
+
+html {
+  color-scheme: dark;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  @apply bg-steel-950 text-bone font-body antialiased;
+}
+
+::selection {
+  background: var(--color-omen);
+  color: #fff;
+}
+
+@layer components {
+  /* Marco HUD metálico con esquinas rojas */
+  .hud-frame {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgb(24 24 27 / 0.86), rgb(10 10 11 / 0.92)),
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 6px);
+    border: 1px solid rgb(138 141 148 / 0.22);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      inset 0 0 0 1px rgb(0 0 0 / 0.6),
+      0 24px 60px -20px rgb(0 0 0 / 0.9);
+  }
+
+  .hud-frame::before,
+  .hud-frame::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    color: var(--color-hud);
+    pointer-events: none;
+  }
+
+  .hud-frame::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid;
+    border-left: 2px solid;
+  }
+
+  .hud-frame::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+  }
+
+  /* Texto metálico cepillado */
+  .metal-text {
+    background: linear-gradient(180deg, #f4efe4 0%, #c9c2b3 42%, #6f6b63 54%, #d8d2c4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.8));
+  }
+
+  .kicker {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--color-hud);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+    background: rgb(139 0 0 / 0.25);
+    border: 1px solid rgb(224 38 43 / 0.35);
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+
+  .boot-in {
+    animation: boot-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes boot-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

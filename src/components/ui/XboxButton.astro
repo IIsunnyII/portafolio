@@ -1,0 +1,53 @@
+---
+/** Glifo de botón de mando (A, B, X, Y, LB, RB). Decorativo. */
+type Btn = 'A' | 'B' | 'X' | 'Y' | 'LB' | 'RB';
+
+interface Props {
+  btn: Btn;
+}
+
+const { btn } = Astro.props;
+const shoulder = btn === 'LB' || btn === 'RB';
+---
+
+<span class:list={['xbtn', shoulder ? 'xbtn-shoulder' : `xbtn-face xbtn-${btn.toLowerCase()}`]} aria-hidden="true">
+  {btn}
+</span>
+
+<style>
+  .xbtn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+  }
+
+  .xbtn-face {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.35), transparent 55%), var(--c);
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+
+  .xbtn-a { --c: #3f9b2f; }
+  .xbtn-b { --c: #c5221f; }
+  .xbtn-x { --c: #1f63c5; }
+  .xbtn-y { --c: #d4a017; }
+
+  .xbtn-shoulder {
+    min-width: 2.3rem;
+    height: 1.4rem;
+    padding: 0 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+    background: linear-gradient(180deg, #4a4c52, #222327);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+</style>

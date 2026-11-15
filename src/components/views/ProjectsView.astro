@@ -1,0 +1,109 @@
+---
+import { projects } from '../../data/portfolio';
+
+const isExternal = (url: string) => /^https?:\/\//.test(url);
+---
+
+<ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    projects.map((p, i) => (
+      <li class="card">
+        <div class="thumb">
+          {p.image ? (
+            <img src={p.image} alt={`Captura de ${p.title}`} loading="lazy" class="h-full w-full object-cover" />
+          ) : (
+            <span class="font-display text-5xl font-bold text-white/10" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          )}
+          <span class="badge">Despliegue {String(i + 1).padStart(2, '0')}</span>
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-4">
+          <h3 class="font-display text-xl font-bold tracking-wide uppercase">{p.title}</h3>
+          <p class="text-base leading-snug text-bone/85">{p.description}</p>
+          <ul class="flex flex-wrap gap-1.5" aria-label="Tecnologías">
+            {p.stack.map((s) => (
+              <li class="chip">{s}</li>
+            ))}
+          </ul>
+          <div class="mt-auto flex gap-4 pt-2">
+            {p.repoUrl && (
+              <a class="link" href={p.repoUrl} {...(isExternal(p.repoUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                Código ›
+              </a>
+            )}
+            {p.liveUrl && (
+              <a class="link" href={p.liveUrl} {...(isExternal(p.liveUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                Demo ›
+              </a>
+            )}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: rgb(0 0 0 / 0.4);
+    border: 1px solid rgb(138 141 148 / 0.2);
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: rgb(224 38 43 / 0.6);
+    transform: translateY(-2px);
+  }
+
+  .thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background:
+      linear-gradient(160deg, rgb(139 0 0 / 0.45), transparent 60%),
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 6px, transparent 6px 12px),
+      #121214;
+    border-bottom: 1px solid rgb(138 141 148 / 0.2);
+  }
+
+  .badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    background: var(--color-omen);
+  }
+
+  .link {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-hud);
+    transition: color 0.15s;
+  }
+
+  .link:hover {
+    color: #fff;
+  }
+
+  .link:focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 3px;
+  }
+</style>

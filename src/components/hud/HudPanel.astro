@@ -1,0 +1,132 @@
+---
+import type { MenuId, MenuItem } from '../../data/portfolio';
+import { experience, profile, projects, skills, socials } from '../../data/portfolio';
+import XboxButton from '../ui/XboxButton.astro';
+
+interface Props {
+  items: MenuItem[];
+}
+
+const { items } = Astro.props;
+
+const totalSkills = skills.reduce((n, g) => n + g.items.length, 0);
+
+const stats: Record<MenuId, { label: string; value: string }[]> = {
+  about: [
+    { label: 'Clase', value: profile.role },
+    { label: 'Zona', value: profile.location },
+  ],
+  projects: [
+    { label: 'Despliegues', value: String(projects.length).padStart(2, '0') },
+    { label: 'Tecnologías', value: String(new Set(projects.flatMap((p) => p.stack)).size).padStart(2, '0') },
+  ],
+  skills: [
+    { label: 'Arsenal', value: String(totalSkills).padStart(2, '0') },
+    { label: 'Misiones', value: String(experience.length).padStart(2, '0') },
+  ],
+  contact: [
+    { label: 'Canales', value: String(socials.length).padStart(2, '0') },
+    { label: 'Estado', value: 'En línea' },
+  ],
+};
+---
+
+<aside class="hud-frame hud boot-in" style="animation-delay:.45s" aria-label="Información de la sección">
+  <div class="flex items-center justify-between border-b border-steel-600/40 px-5 py-2.5">
+    <span class="font-display text-[0.7rem] font-semibold tracking-[0.35em] text-steel-400 uppercase">Tac-Com // Intel</span>
+    <span class="flex items-center gap-2 font-display text-[0.7rem] tracking-[0.25em] text-hud uppercase">
+      <span class="signal" aria-hidden="true"></span>Enlace
+    </span>
+  </div>
+
+  {
+    items.map((item, i) => (
+      <div class="panel px-5 py-5 sm:px-6 sm:py-6" data-hud-panel data-id={item.id} hidden={i !== 0}>
+        <p class="kicker">{item.label}</p>
+        <h2 class="metal-text mt-1 font-display text-2xl font-bold uppercase tracking-wider sm:text-3xl">
+          {item.section}
+        </h2>
+        <p id={`hud-${item.id}-desc`} class="mt-3 text-lg leading-snug text-bone/90">
+          {item.description}
+        </p>
+
+        <dl class="mt-5 grid grid-cols-2 gap-3">
+          {stats[item.id].map((s) => (
+            <div class="stat">
+              <dt class="font-display text-[0.65rem] tracking-[0.3em] text-steel-400 uppercase">{s.label}</dt>
+              <dd class="mt-1 font-display text-lg font-bold text-bone">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p class="mt-5 hidden items-center gap-2 text-sm tracking-widest text-steel-400 uppercase sm:flex">
+          <XboxButton btn="A" /> Entrar
+        </p>
+      </div>
+    ))
+  }
+
+  <div class="scan" aria-hidden="true"></div>
+</aside>
+
+<style>
+  .hud {
+    overflow: hidden;
+  }
+
+  .panel:not([hidden]) {
+    animation: hud-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .stat {
+    padding: 0.6rem 0.75rem;
+    background: rgb(0 0 0 / 0.35);
+    border-left: 2px solid var(--color-omen);
+  }
+
+  .signal {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-hud);
+    box-shadow: 0 0 8px var(--color-hud);
+    animation: blink 1.4s steps(2) infinite;
+  }
+
+  .scan {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent, rgb(224 38 43 / 0.07) 50%, transparent);
+    height: 30%;
+    animation: scan 5s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes hud-in {
+    from {
+      opacity: 0;
+      transform: translateX(10px);
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes scan {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(400%);
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import { profile, socials } from '../../data/portfolio';
+
+const isExternal = (url: string) => /^https?:\/\//.test(url);
+---
+
+<div class="grid gap-8 md:grid-cols-[1fr_1.2fr]">
+  <div>
+    <h3 class="kicker">Transmisión</h3>
+    <p class="mt-2 max-w-prose text-lg leading-relaxed text-bone/90">
+      ¿Tienes un proyecto, una vacante o una idea? Abre un canal y {profile.name.split(' ')[0]} responderá a la brevedad.
+    </p>
+  </div>
+
+  <ul class="flex flex-col gap-2">
+    {
+      socials.map((s) => (
+        <li>
+          <a class="channel" href={s.url} {...(isExternal(s.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <span class="font-display text-xl font-bold tracking-wider uppercase">{s.label}</span>
+            <span class="arrow" aria-hidden="true">›</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .channel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.1rem;
+    background: rgb(0 0 0 / 0.4);
+    border: 1px solid rgb(138 141 148 / 0.2);
+    border-left: 3px solid var(--color-omen);
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      padding 0.2s;
+  }
+
+  .channel:hover,
+  .channel:focus-visible {
+    background: linear-gradient(90deg, rgb(139 0 0 / 0.7), rgb(139 0 0 / 0.15));
+    border-color: var(--color-hud);
+    padding-left: 1.4rem;
+    outline: none;
+  }
+
+  .arrow {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--color-hud);
+  }
+
+  .channel:hover .arrow,
+  .channel:focus-visible .arrow {
+    color: #fff;
+  }
+</style>

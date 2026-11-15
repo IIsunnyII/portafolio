@@ -1,0 +1,298 @@
+---
+/**
+ * Fondo compuesto por capas: cielo carmesí, nubes, emblema, ruinas,
+ * fuego (mix-blend-mode: screen), humo, brasas, grano y viñeta.
+ * Si se pasa `image`, se usa como fondo base sobre el cielo procedural.
+ */
+import { createRng, skylinePath } from './skyline';
+
+interface Props {
+  /** Ruta opcional a una imagen panorámica en /public/assets/backgrounds */
+  image?: string;
+}
+
+const { image } = Astro.props;
+
+const far = skylinePath(11, 1600, 600, 120, 360);
+const near = skylinePath(42, 1600, 600, 60, 230);
+
+const rng = createRng(7);
+const embers = Array.from({ length: 34 }, () => ({
+  x: (rng() * 100).toFixed(1),
+  dx: ((rng() - 0.5) * 220).toFixed(0),
+  d: (-rng() * 12).toFixed(2),
+  t: (7 + rng() * 7).toFixed(2),
+  s: (1.5 + rng() * 2.5).toFixed(1),
+}));
+---
+
+<div class="bg-root" aria-hidden="true">
+  <div class="layer sky"></div>
+  {image && <img class="layer base-img" src={image} alt="" decoding="async" />}
+
+  <svg class="layer clouds" viewBox="0 0 1000 600" preserveAspectRatio="none">
+    <filter id="f-clouds" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="4" seed="9" />
+      <feColorMatrix values="0 0 0 0 0.04  0 0 0 0 0.005  0 0 0 0 0.005  0 0 0 1.7 -0.6" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#f-clouds)" />
+  </svg>
+
+  <div class="emblem">
+    <svg viewBox="0 0 200 200" class="emblem-glow">
+      <use href="#emblem-shape" />
+    </svg>
+    <svg viewBox="0 0 200 200" class="emblem-core">
+      <defs>
+        <g id="emblem-shape">
+          <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="7" />
+          <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="10 6" />
+          <path d="M100 42 L116 92 L100 160 L84 92 Z" fill="currentColor" />
+          <path d="M58 72 L92 98 L60 112 Z M142 72 L108 98 L140 112 Z" fill="currentColor" />
+          <path d="M100 18 L100 32 M100 168 L100 182 M18 100 L32 100 M168 100 L182 100" stroke="currentColor" stroke-width="6" />
+        </g>
+      </defs>
+      <use href="#emblem-shape" />
+      <path d="M128 40 L120 58 L131 66 L123 84" fill="none" stroke="#1a0202" stroke-width="3" />
+    </svg>
+  </div>
+
+  <svg class="layer ruins ruins-far" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
+    <path d={far.body} />
+    <path d={far.beams} class="beams" />
+  </svg>
+
+  <div class="layer fire fire-back"></div>
+
+  <svg class="layer ruins ruins-near" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
+    <path d={near.body} />
+    <path d={near.beams} class="beams" />
+  </svg>
+
+  <div class="layer fire fire-front"></div>
+
+  <svg class="layer smoke" viewBox="0 0 1000 600" preserveAspectRatio="none">
+    <filter id="f-smoke" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves="3" seed="3" />
+      <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.32  0 0 0 0 0.25  0 0 0 1.4 -0.5" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#f-smoke)" />
+  </svg>
+
+  <div class="layer embers">
+    {
+      embers.map((e) => (
+        <span class="ember" style={`--x:${e.x}%;--dx:${e.dx}px;--d:${e.d}s;--t:${e.t}s;--s:${e.s}px`} />
+      ))
+    }
+  </div>
+
+  <div class="layer scanlines"></div>
+  <div class="layer grain"></div>
+  <div class="layer vignette"></div>
+</div>
+
+<style>
+  .bg-root {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #0a0a0b;
+    pointer-events: none;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sky {
+    background:
+      radial-gradient(ellipse 45% 40% at 74% 28%, rgb(255 80 40 / 0.45), transparent 70%),
+      radial-gradient(ellipse 120% 60% at 50% 100%, rgb(170 24 10 / 0.9), transparent 70%),
+      linear-gradient(180deg, #160202 0%, #3d0605 30%, #7c1007 60%, #2a0504 100%);
+  }
+
+  .base-img {
+    object-fit: cover;
+    mix-blend-mode: screen;
+    opacity: 0.85;
+  }
+
+  .clouds {
+    width: 120%;
+    opacity: 0.9;
+    mix-blend-mode: multiply;
+    animation: drift 70s ease-in-out infinite alternate;
+  }
+
+  /* Emblema original (no es el logotipo del juego) */
+  .emblem {
+    position: absolute;
+    top: 9%;
+    right: 14%;
+    width: clamp(130px, 19vw, 300px);
+    aspect-ratio: 1;
+    color: #c0150f;
+  }
+
+  .emblem svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .emblem-core {
+    filter: drop-shadow(0 0 6px rgb(255 40 20 / 0.6));
+    opacity: 0.92;
+  }
+
+  .emblem-glow {
+    color: #ff3b1f;
+    filter: blur(14px);
+    animation: omen-pulse 5s ease-in-out infinite;
+  }
+
+  .ruins {
+    top: auto;
+    bottom: 0;
+  }
+
+  .ruins-far {
+    height: 62%;
+    fill: #2b0807;
+    opacity: 0.95;
+  }
+
+  .ruins-far .beams {
+    fill: none;
+    stroke: #2b0807;
+    stroke-width: 4;
+  }
+
+  .ruins-near {
+    height: 46%;
+    fill: #050505;
+  }
+
+  .ruins-near .beams {
+    fill: none;
+    stroke: #050505;
+    stroke-width: 5;
+  }
+
+  .fire {
+    mix-blend-mode: screen;
+    transform-origin: bottom center;
+  }
+
+  .fire-back {
+    background:
+      radial-gradient(ellipse 30% 26% at 16% 100%, rgb(255 120 30 / 0.7), transparent 70%),
+      radial-gradient(ellipse 22% 20% at 58% 100%, rgb(255 90 20 / 0.55), transparent 70%),
+      radial-gradient(ellipse 28% 24% at 90% 100%, rgb(255 140 40 / 0.5), transparent 70%);
+    animation: flicker 3.4s ease-in-out infinite alternate;
+  }
+
+  .fire-front {
+    background:
+      radial-gradient(ellipse 40% 12% at 30% 100%, rgb(255 150 50 / 0.45), transparent 70%),
+      radial-gradient(ellipse 35% 10% at 78% 100%, rgb(255 110 30 / 0.4), transparent 70%);
+    animation: flicker 2.2s ease-in-out -1.1s infinite alternate;
+  }
+
+  .smoke {
+    width: 130%;
+    mix-blend-mode: screen;
+    opacity: 0.22;
+    mask-image: linear-gradient(180deg, transparent 30%, #000 75%, transparent);
+    animation: drift 40s ease-in-out infinite alternate-reverse;
+  }
+
+  .ember {
+    position: absolute;
+    bottom: -12px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: #ffc26b;
+    box-shadow: 0 0 6px 2px rgb(255 110 30 / 0.8);
+    opacity: 0;
+    animation: rise var(--t) linear var(--d) infinite;
+    mix-blend-mode: screen;
+  }
+
+  .scanlines {
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+    opacity: 0.35;
+  }
+
+  .grain {
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.9s steps(5) infinite;
+  }
+
+  .vignette {
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.35) 40%, transparent 65%),
+      radial-gradient(ellipse 85% 85% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.85) 100%);
+  }
+
+  @media (max-width: 1023px) {
+    .emblem {
+      top: 6%;
+      right: 50%;
+      transform: translateX(50%);
+      opacity: 0.55;
+    }
+
+    .vignette {
+      background:
+        linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25) 40%, rgb(0 0 0 / 0.7)),
+        radial-gradient(ellipse 90% 80% at 50% 40%, transparent 40%, rgb(0 0 0 / 0.85) 100%);
+    }
+  }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-12%); }
+  }
+
+  @keyframes omen-pulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.75; transform: scaleY(1); }
+    25% { opacity: 0.95; transform: scaleY(1.06); }
+    50% { opacity: 0.7; transform: scaleY(0.98); }
+    75% { opacity: 1; transform: scaleY(1.1); }
+    100% { opacity: 0.82; transform: scaleY(1); }
+  }
+
+  @keyframes rise {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { opacity: 0.8; }
+    100% { transform: translate3d(var(--dx), -85vh, 0); opacity: 0; }
+  }
+
+  @keyframes grain {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-6%, 4%); }
+    40% { transform: translate(5%, -7%); }
+    60% { transform: translate(-3%, 8%); }
+    80% { transform: translate(7%, 2%); }
+    100% { transform: translate(0, 0); }
+  }
+</style>

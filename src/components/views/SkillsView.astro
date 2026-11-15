@@ -1,0 +1,61 @@
+---
+import { experience, skills } from '../../data/portfolio';
+---
+
+<div class="grid gap-10 lg:grid-cols-2">
+  <section aria-labelledby="skills-arsenal">
+    <h3 id="skills-arsenal" class="kicker">Arsenal</h3>
+    <div class="mt-4 space-y-5">
+      {
+        skills.map((g) => (
+          <div>
+            <p class="font-display text-lg font-bold tracking-wide uppercase">{g.category}</p>
+            <ul class="mt-2 flex flex-wrap gap-1.5">
+              {g.items.map((s) => (
+                <li class="chip">{s}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="skills-log">
+    <h3 id="skills-log" class="kicker">Registro de servicio</h3>
+    <ol class="timeline mt-4">
+      {
+        experience.map((e) => (
+          <li class="relative pb-6 pl-6">
+            <p class="font-display text-xs tracking-[0.3em] text-steel-400 uppercase">{e.period}</p>
+            <p class="mt-1 font-display text-lg font-bold uppercase">{e.position}</p>
+            <p class="text-bone/80">{e.company}</p>
+            <ul class="mt-2 list-['–_'] space-y-1 pl-4 text-bone/85">
+              {e.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</div>
+
+<style>
+  .timeline {
+    border-left: 2px solid rgb(139 0 0 / 0.7);
+  }
+
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--color-hud);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px rgb(224 38 43 / 0.7);
+  }
+</style>

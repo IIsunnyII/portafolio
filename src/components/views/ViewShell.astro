@@ -1,0 +1,125 @@
+---
+/** Contenedor modal (dialog nativo) para cada sección del menú. */
+import type { MenuId } from '../../data/portfolio';
+import ControlsBar from '../ui/ControlsBar.astro';
+
+interface Props {
+  id: MenuId;
+  label: string;
+  title: string;
+}
+
+const { id, label, title } = Astro.props;
+---
+
+<dialog id={`view-${id}`} class="view" aria-labelledby={`view-${id}-title`} data-view={id}>
+  <div class="view-inner hud-frame">
+    <header class="flex items-start justify-between gap-4 border-b border-steel-600/40 px-5 py-4 sm:px-8 sm:py-5">
+      <div>
+        <p class="kicker">{label}</p>
+        <h2 id={`view-${id}-title`} class="metal-text mt-1 font-display text-3xl font-bold uppercase tracking-wider sm:text-4xl">
+          {title}
+        </h2>
+      </div>
+      <button type="button" class="close" data-action="back" aria-label="Cerrar sección">✕</button>
+    </header>
+
+    <div class="view-body px-5 py-6 sm:px-8">
+      <slot />
+    </div>
+
+    <footer class="border-t border-steel-600/40 bg-black/40 px-5 py-3 sm:px-8">
+      <ControlsBar mode="view" />
+    </footer>
+  </div>
+</dialog>
+
+<style>
+  .view {
+    margin: auto;
+    width: min(1100px, calc(100% - 2rem));
+    max-width: none;
+    max-height: min(88dvh, 900px);
+    padding: 0;
+    background: transparent;
+    color: var(--color-bone);
+    overflow: visible;
+  }
+
+  .view::backdrop {
+    background:
+      radial-gradient(ellipse at center, rgb(60 0 0 / 0.55), rgb(0 0 0 / 0.85)),
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px);
+    backdrop-filter: blur(3px) saturate(0.6);
+  }
+
+  .view-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: min(88dvh, 900px);
+  }
+
+  .view[open] .view-inner {
+    animation: view-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .view-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--color-omen) transparent;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    font-size: 1.1rem;
+    color: var(--color-bone);
+    border: 1px solid rgb(216 210 196 / 0.25);
+    background: rgb(0 0 0 / 0.4);
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
+  }
+
+  .close:hover {
+    background: var(--color-omen);
+    border-color: var(--color-hud);
+  }
+
+  .close:focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 639px) {
+    .view {
+      width: 100%;
+      max-height: 100dvh;
+      height: 100dvh;
+    }
+
+    .view-inner {
+      height: 100%;
+      max-height: 100dvh;
+    }
+  }
+
+  @keyframes view-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(10px);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0);
+    }
+  }
+</style>
