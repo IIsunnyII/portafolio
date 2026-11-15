@@ -7,11 +7,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Escalabilidad:** Estructura preparada para SDD (`specs/`, `docs/`).
 - **Temática:** Réplica del menú de *Gears of War 2*, con la imagen de fondo que aportó el usuario (Crimson Omen en piedra).
 - **Fondo:** `BackgroundCompositor.astro` = imagen `public/assets/backgrounds/menu-bg.webp` (1024×576; sustituir por versión en alta resolución con el mismo nombre) + capas animadas: fuego (`mix-blend-mode: screen`), humo, brasas, grano y viñeta. `skyline.ts` queda sólo por `createRng`.
-- **Estilo del menú:** etiquetas en Saira Stencil One; activa en `--color-select` (#ff4d1f) con flecha roja y placa oscura texturizada detrás; inactivas en `--color-menu-idle`. Subtítulos en Saira Condensed. Panel Tac-Com translúcido con trazos finos arriba/abajo. Barra de controles `fixed` al borde inferior (`.controls-bar`).
+- **Estilo del menú:** etiquetas en Oswald 600; activa en `--color-select` (#ff4d1f) con flecha roja y placa oscura texturizada detrás; inactivas en `--color-menu-idle`. Subtítulos en Saira Condensed. Panel Tac-Com translúcido con trazos finos arriba/abajo. Barra de controles `fixed` al borde inferior (`.controls-bar`).
 - **Componentes:** `menu/MainMenu`, `hud/HudPanel`, `ui/ControlsBar`, `ui/XboxButton`, `views/ViewShell` (+ About/Projects/Skills/Contact).
 - **Vistas:** `<dialog>` nativo con `showModal()` (foco atrapado y Esc gratis). Estado y navegación en `src/scripts/menu.ts`.
 - **Controles:** ↑↓/W S navegar · Enter (A) entrar · Esc/Retroceso (B) volver · Q/E o RePág/AvPág (LB/RB) cambiar sección · Gamepad API (D-pad, stick, A, B, LB, RB).
-- **Fuentes:** auto-alojadas con `@fontsource`: Saira Stencil One (`font-stencil`), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
+- **Fuentes:** auto-alojadas con `@fontsource` (no CDN de Google): Oswald 500–700 (`font-heading`: h1, menú, títulos del HUD y de las vistas), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
 - **Menú:** sólo nombres en español (sin etiquetas en inglés ni subtítulos): Acerca de Mí · Proyectos · Habilidades y Experiencia · Contacto y Redes. El HUD y las vistas usan «Sección 0N» como antetítulo.
 

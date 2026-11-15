@@ -14,7 +14,8 @@
 
   --font-display: "Chakra Petch", "Eurostile", "Rajdhani", ui-sans-serif, sans-serif;
   --font-body: "Rajdhani", "Chakra Petch", ui-sans-serif, sans-serif;
-  --font-stencil: "Saira Stencil One", "Eurostile", "Chakra Petch", ui-sans-serif, sans-serif;
+  /* Oswald (Google Fonts, auto-alojada): títulos principales y menús */
+  --font-heading: "Oswald", "Saira Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --font-condensed: "Saira Condensed", "Eurostile Condensed", "Rajdhani", ui-sans-serif, sans-serif;
 
   --color-select: #ff4d1f;

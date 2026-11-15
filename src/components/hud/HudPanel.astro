@@ -43,7 +43,7 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
     items.map((item, i) => (
       <div class="panel py-5" data-hud-panel data-id={item.id} hidden={i !== 0}>
         <p class="font-condensed text-xs font-semibold tracking-[0.35em] text-select uppercase">Sección {pad(i + 1)}</p>
-        <h2 class="mt-1 font-stencil text-2xl tracking-wide text-bone uppercase sm:text-[1.9rem]">{item.section}</h2>
+        <h2 class="mt-1 font-heading text-[1.75rem] font-semibold tracking-wide text-bone uppercase sm:text-[2.1rem]">{item.section}</h2>
         <p id={`hud-${item.id}-desc`} class="mt-3 text-lg leading-snug text-bone/85">
           {item.description}
         </p>
