@@ -28,4 +28,6 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - [x] Validado en escritorio y móvil (375 px, sin scroll horizontal).
 - [ ] Pulido opcional: pantalla «Presiona Start», sonidos de menú, imagen de fondo real, metadatos Open Graph.
 - [ ] Auditoría de accesibilidad/contraste (`web-design-guidelines`).
-- [ ] Solicitar información personal del usuario para poblar `src/data/portfolio.ts`.
+- [x] Datos reales cargados desde el CV (perfil, experiencia Moria MKT, formación UT Cancún + Cisco, habilidades). Se añadió `education` al modelo y la sección «Formación» en SkillsView.
+- [x] GitHub del usuario: https://github.com/IIsunnyII (en Contacto y Redes).
+- [ ] Pendiente del usuario: URL de LinkedIn, foto (`public/assets/avatar.jpg`), confirmar proyecto Don't Pet Me y si incluir Video-Game-Tournament-System. Teléfono y dirección del CV se omitieron a propósito (privacidad).

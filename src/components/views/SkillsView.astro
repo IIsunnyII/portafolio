@@ -1,5 +1,5 @@
 ---
-import { experience, skills } from '../../data/portfolio';
+import { education, experience, skills } from '../../data/portfolio';
 ---
 
 <div class="grid gap-10 lg:grid-cols-2">
@@ -39,6 +39,19 @@ import { experience, skills } from '../../data/portfolio';
         ))
       }
     </ol>
+
+    <h3 id="skills-edu" class="kicker mt-4">Formación</h3>
+    <ul class="mt-4 space-y-3" aria-labelledby="skills-edu">
+      {
+        education.map((ed) => (
+          <li class="border-l-2 border-omen bg-black/30 px-3 py-2">
+            <p class="font-display text-xs tracking-[0.3em] text-steel-400 uppercase">{ed.period}</p>
+            <p class="mt-0.5 font-semibold">{ed.title}</p>
+            <p class="text-sm text-bone/75">{ed.institution}</p>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </div>
 
