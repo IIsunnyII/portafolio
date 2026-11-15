@@ -13,7 +13,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Controles:** ↑↓/W S navegar · Enter (A) entrar · Esc/Retroceso (B) volver · Q/E o RePág/AvPág (LB/RB) cambiar sección · Gamepad API (D-pad, stick, A, B, LB, RB).
 - **Fuentes:** auto-alojadas con `@fontsource`: Saira Stencil One (`font-stencil`), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
-- **Mapeo del Menú:** Solo Campaign → Acerca de Mí · Multiplayer / Horde → Proyectos · War Journal → Habilidades y Experiencia · Credits → Contacto y Redes.
+- **Menú:** sólo nombres en español (sin etiquetas en inglés ni subtítulos): Acerca de Mí · Proyectos · Habilidades y Experiencia · Contacto y Redes. El HUD y las vistas usan «Sección 0N» como antetítulo.
 
 ## Aprendizajes y errores a evitar
 - Tailwind 4 no usa `tailwind.config.js`: los tokens van en `@theme` dentro del CSS.

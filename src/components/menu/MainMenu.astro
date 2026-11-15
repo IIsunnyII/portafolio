@@ -25,10 +25,7 @@ const { items } = Astro.props;
             <svg class="arrow" viewBox="0 0 12 20" aria-hidden="true">
               <path d="M0 0 L12 10 L0 20 L0 14 L5 10 L0 6 Z" />
             </svg>
-            <span class="flex flex-col items-start text-left">
-              <span class="label">{item.label}</span>
-              <span class="sub">{item.section}</span>
-            </span>
+            <span class="label text-left">{item.section}</span>
           </button>
         </li>
       ))
@@ -113,11 +110,11 @@ const { items } = Astro.props;
 
   .label {
     font-family: var(--font-stencil);
-    font-size: clamp(1.35rem, 0.9rem + 1.7vw, 2.3rem);
-    line-height: 1;
-    white-space: nowrap;
+    font-size: clamp(1.3rem, 0.85rem + 1.35vw, 2rem);
+    line-height: 1.1;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    text-wrap: balance;
     text-shadow: 0 2px 0 rgb(0 0 0 / 0.8);
   }
 
@@ -125,20 +122,6 @@ const { items } = Astro.props;
     text-shadow:
       0 0 14px rgb(255 77 31 / 0.45),
       0 2px 0 rgb(0 0 0 / 0.8);
-  }
-
-  .sub {
-    margin-top: 0.2rem;
-    font-family: var(--font-condensed);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgb(141 142 145 / 0.75);
-  }
-
-  .is-active .sub {
-    color: rgb(230 222 210 / 0.85);
   }
 
   @keyframes nudge {

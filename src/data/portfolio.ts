@@ -7,9 +7,7 @@ export type MenuId = 'about' | 'projects' | 'skills' | 'contact';
 
 export interface MenuItem {
   id: MenuId;
-  /** Etiqueta estilo GoW2 mostrada en el menú */
-  label: string;
-  /** Sección real del portafolio */
+  /** Nombre de la sección mostrado en el menú, el HUD y la vista */
   section: string;
   /** Texto del panel HUD derecho */
   description: string;
@@ -53,10 +51,10 @@ export interface SocialLink {
 }
 
 export const menu: MenuItem[] = [
-  { id: 'about', label: 'Solo Campaign', section: 'Acerca de Mí', description: 'Conoce la historia detrás del desarrollador.' },
-  { id: 'projects', label: 'Multiplayer / Horde', section: 'Proyectos', description: 'Despliegues completados en el campo de batalla.' },
-  { id: 'skills', label: 'War Journal', section: 'Habilidades y Experiencia', description: 'Arsenal técnico y registro de servicio.' },
-  { id: 'contact', label: 'Credits', section: 'Contacto y Redes', description: 'Establece comunicación con el escuadrón.' },
+  { id: 'about', section: 'Acerca de Mí', description: 'Conoce la historia detrás del desarrollador.' },
+  { id: 'projects', section: 'Proyectos', description: 'Despliegues completados en el campo de batalla.' },
+  { id: 'skills', section: 'Habilidades y Experiencia', description: 'Arsenal técnico y registro de servicio.' },
+  { id: 'contact', section: 'Contacto y Redes', description: 'Establece comunicación con el escuadrón.' },
 ];
 
 export const profile: Profile = {

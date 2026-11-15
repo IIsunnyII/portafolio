@@ -40,7 +40,7 @@ const views: Record<MenuId, typeof AboutView> = {
       </p>
     </header>
 
-    <main class="grid flex-1 content-center gap-8 pt-10 pb-24 lg:grid-cols-[minmax(320px,480px)_minmax(320px,420px)] lg:justify-between lg:gap-16">
+    <main class="grid flex-1 content-center gap-8 pt-10 pb-24 lg:grid-cols-[minmax(340px,600px)_minmax(320px,420px)] lg:justify-between lg:gap-16">
       <MainMenu items={menu} />
       <div class="lg:self-end">
         <HudPanel items={menu} />
@@ -61,10 +61,10 @@ const views: Record<MenuId, typeof AboutView> = {
   </footer>
 
   {
-    menu.map((item) => {
+    menu.map((item, i) => {
       const View = views[item.id];
       return (
-        <ViewShell id={item.id} label={item.label} title={item.section}>
+        <ViewShell id={item.id} label={`Sección ${String(i + 1).padStart(2, '0')}`} title={item.section}>
           <View />
         </ViewShell>
       );
