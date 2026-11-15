@@ -142,6 +142,6 @@ export const education: Education[] = [
 
 export const socials: SocialLink[] = [
   { label: 'GitHub', url: 'https://github.com/IIsunnyII' },
-  { label: 'Correo', url: 'mailto:ahuizotl2912@gmail.com' },
+  { label: 'Correo', url: 'mailto:Ahuizotl2912@gmail.com' },
   // Pendiente: añadir LinkedIn cuando esté disponible.
 ];
