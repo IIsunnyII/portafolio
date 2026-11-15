@@ -1,74 +1,108 @@
 ---
-import { education, experience, skills } from '../../data/portfolio';
+import { education, experience, projects, skills } from '../../data/portfolio';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Proyectos en los que aparece cada tecnología (dato real, no un nivel inventado). */
+const deployments = (skill: string) =>
+  projects.filter((p) => p.stack.some((s) => s.toLowerCase() === skill.toLowerCase())).length;
+
+const totalSkills = skills.reduce((n, g) => n + g.items.length, 0);
+const firstYear = Math.min(
+  ...education.map((e) => Number.parseInt(e.period, 10)).filter((n) => Number.isFinite(n)),
+);
+
+const stats = [
+  { label: 'Arsenal', value: pad(totalSkills) },
+  { label: 'Misiones', value: pad(experience.length) },
+  { label: 'Entrenamientos', value: pad(education.length) },
+  { label: 'En servicio desde', value: String(firstYear) },
+];
 ---
 
-<div class="grid gap-10 lg:grid-cols-2">
-  <section aria-labelledby="skills-arsenal">
-    <h3 id="skills-arsenal" class="kicker">Arsenal</h3>
-    <div class="mt-4 space-y-5">
+<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  {
+    stats.map((s) => (
+      <div class="dossier-cell">
+        <dt class="dossier-label">{s.label}</dt>
+        <dd class="dossier-value font-gears text-2xl">{s.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<div class="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
+  <section aria-labelledby="wj-arsenal">
+    <h3 id="wj-arsenal" class="section-title">Arsenal</h3>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
       {
         skills.map((g) => (
-          <div>
-            <p class="font-display text-lg font-bold tracking-wide uppercase">{g.category}</p>
-            <ul class="mt-2 flex flex-wrap gap-1.5">
-              {g.items.map((s) => (
-                <li class="chip">{s}</li>
-              ))}
+          <div class="tac-panel p-4">
+            <div class="flex items-baseline justify-between gap-3">
+              <p class="font-gears text-lg font-semibold tracking-wide uppercase">{g.category}</p>
+              <span class="dossier-label">{pad(g.items.length)}</span>
+            </div>
+            <ul class="mt-3 flex flex-wrap gap-1.5">
+              {g.items.map((s) => {
+                const n = deployments(s);
+                return (
+                  <li class="chip" title={n ? `Usado en ${n} proyecto${n > 1 ? 's' : ''}` : undefined}>
+                    {s}
+                    {n > 0 && (
+                      <span class="ml-1.5 text-select" aria-label={`, usado en ${n} proyecto${n > 1 ? 's' : ''}`}>
+                        ×{n}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))
       }
     </div>
+    <p class="mt-3 text-sm text-steel-400">
+      <span class="text-select">×N</span> = proyectos de este portafolio donde se usó la tecnología.
+    </p>
   </section>
 
-  <section aria-labelledby="skills-log">
-    <h3 id="skills-log" class="kicker">Registro de servicio</h3>
-    <ol class="timeline mt-4">
-      {
-        experience.map((e) => (
-          <li class="relative pb-6 pl-6">
-            <p class="font-display text-xs tracking-[0.3em] text-steel-400 uppercase">{e.period}</p>
-            <p class="mt-1 font-display text-lg font-bold uppercase">{e.position}</p>
-            <p class="text-bone/80">{e.company}</p>
-            <ul class="mt-2 list-['–_'] space-y-1 pl-4 text-bone/85">
-              {e.highlights.map((h) => (
-                <li>{h}</li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
+  <div class="space-y-10">
+    <section aria-labelledby="wj-log">
+      <h3 id="wj-log" class="section-title">Registro de servicio</h3>
+      <ol class="mt-4 space-y-3">
+        {
+          experience.map((e, i) => (
+            <li class="tac-panel p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <p class="dossier-label">Misión {pad(i + 1)}</p>
+                <p class="dossier-label">{e.period}</p>
+              </div>
+              <p class="mt-1 font-gears text-xl font-semibold uppercase">{e.position}</p>
+              <p class="text-bone/80">{e.company}</p>
+              <ul class="mt-2 list-['–_'] space-y-1 pl-4 text-bone/85">
+                {e.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
 
-    <h3 id="skills-edu" class="kicker mt-4">Formación</h3>
-    <ul class="mt-4 space-y-3" aria-labelledby="skills-edu">
-      {
-        education.map((ed) => (
-          <li class="border-l-2 border-omen bg-black/30 px-3 py-2">
-            <p class="font-display text-xs tracking-[0.3em] text-steel-400 uppercase">{ed.period}</p>
-            <p class="mt-0.5 font-semibold">{ed.title}</p>
-            <p class="text-sm text-bone/75">{ed.institution}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <section aria-labelledby="wj-edu">
+      <h3 id="wj-edu" class="section-title">Entrenamiento</h3>
+      <ol class="mt-4 space-y-2">
+        {
+          education.map((ed) => (
+            <li class="dossier-cell">
+              <p class="dossier-label">{ed.period}</p>
+              <p class="mt-0.5 font-semibold">{ed.title}</p>
+              <p class="text-sm text-bone/75">{ed.institution}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
 </div>
-
-<style>
-  .timeline {
-    border-left: 2px solid rgb(139 0 0 / 0.7);
-  }
-
-  .timeline > li::before {
-    content: "";
-    position: absolute;
-    top: 0.3rem;
-    left: -7px;
-    width: 12px;
-    height: 12px;
-    background: var(--color-hud);
-    transform: rotate(45deg);
-    box-shadow: 0 0 10px rgb(224 38 43 / 0.7);
-  }
-</style>

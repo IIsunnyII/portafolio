@@ -5,23 +5,40 @@ import ControlsBar from '../ui/ControlsBar.astro';
 
 interface Props {
   id: MenuId;
-  label: string;
+  /** Número de sección (1-based) */
+  index: number;
+  /** Total de secciones, para el indicador 02 / 04 */
+  total: number;
+  /** Nombre en clave («War Journal», «Credits»…) */
+  codename: string;
   title: string;
 }
 
-const { id, label, title } = Astro.props;
+const { id, index, total, codename, title } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <dialog id={`view-${id}`} class="view" aria-labelledby={`view-${id}-title`} data-view={id}>
   <div class="view-inner hud-frame">
-    <header class="flex items-start justify-between gap-4 border-b border-steel-600/40 px-5 py-4 sm:px-8 sm:py-5">
-      <div>
-        <p class="kicker">{label}</p>
-        <h2 id={`view-${id}-title`} class="metal-text mt-1 font-heading text-4xl font-bold uppercase tracking-wide sm:text-5xl">
+    <header class="view-header flex items-start justify-between gap-4 px-5 py-4 sm:px-8 sm:py-5">
+      <div class="min-w-0">
+        <p class="font-gears text-xs font-medium tracking-[0.35em] text-hud uppercase sm:text-sm">
+          Sección {pad(index)} — {codename}
+        </p>
+        <h2 id={`view-${id}-title`} class="metal-text mt-1 font-gears text-4xl font-bold uppercase tracking-wide sm:text-5xl">
           {title}
         </h2>
       </div>
-      <button type="button" class="close" data-action="back" aria-label="Cerrar sección">✕</button>
+      <div class="flex flex-none items-center gap-4">
+        <div class="hidden items-center gap-1.5 sm:flex" aria-label={`Sección ${index} de ${total}`} role="img">
+          {
+            Array.from({ length: total }, (_, i) => (
+              <span class:list={['pip', i + 1 === index && 'pip-on']} />
+            ))
+          }
+        </div>
+        <button type="button" class="close" data-action="back" aria-label="Cerrar sección">✕</button>
+      </div>
     </header>
 
     <div class="view-body px-5 py-6 sm:px-8">
@@ -51,6 +68,34 @@ const { id, label, title } = Astro.props;
       radial-gradient(ellipse at center, rgb(60 0 0 / 0.55), rgb(0 0 0 / 0.85)),
       repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px);
     backdrop-filter: blur(3px) saturate(0.6);
+  }
+
+  /* Línea de acento carmesí bajo la cabecera */
+  .view-header {
+    position: relative;
+    border-bottom: 1px solid rgb(58 60 65 / 0.4);
+  }
+
+  .view-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 45%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-hud), transparent);
+  }
+
+  .pip {
+    width: 1.25rem;
+    height: 0.3rem;
+    background: rgb(216 210 196 / 0.2);
+    clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  }
+
+  .pip-on {
+    background: var(--color-hud);
+    box-shadow: 0 0 8px var(--color-hud);
   }
 
   .view-inner {

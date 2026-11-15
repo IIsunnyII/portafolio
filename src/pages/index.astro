@@ -64,7 +64,7 @@ const views: Record<MenuId, typeof AboutView> = {
     menu.map((item, i) => {
       const View = views[item.id];
       return (
-        <ViewShell id={item.id} label={`Sección ${String(i + 1).padStart(2, '0')}`} title={item.section}>
+        <ViewShell id={item.id} index={i + 1} total={menu.length} codename={item.codename} title={item.section}>
           <View />
         </ViewShell>
       );

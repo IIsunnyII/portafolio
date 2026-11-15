@@ -8,6 +8,8 @@ export interface MenuItem {
   id: MenuId;
   /** Nombre de la sección mostrado en el menú, el HUD y la vista */
   section: string;
+  /** Nombre en clave mostrado en la cabecera de la vista («Sección 03 — War Journal») */
+  codename: string;
   /** Texto del panel HUD derecho */
   description: string;
 }
@@ -28,7 +30,10 @@ export interface Project {
   stack: string[];
   repoUrl?: string;
   liveUrl?: string;
+  itchUrl?: string;
   image?: string;
+  /** Tipo de despliegue mostrado en la tarjeta (p. ej. «Videojuego», «Web») */
+  kind: string;
 }
 
 export interface SkillGroup {
@@ -52,14 +57,17 @@ export interface Education {
 export interface SocialLink {
   label: string;
   url: string;
-  icon?: string;
+  /** Texto visible junto a la etiqueta (usuario, correo…) */
+  handle: string;
+  /** Botón de mando que abre el enlace dentro de la vista de contacto */
+  button: 'A' | 'X' | 'Y';
 }
 
 export const menu: MenuItem[] = [
-  { id: 'about', section: 'Acerca de Mí', description: 'Perfil, formación y objetivos del desarrollador.' },
-  { id: 'projects', section: 'Proyectos', description: 'Despliegues completados en el campo de batalla.' },
-  { id: 'skills', section: 'Habilidades y Experiencia', description: 'Arsenal técnico, registro de servicio y formación.' },
-  { id: 'contact', section: 'Contacto y Redes', description: 'Establece comunicación con el escuadrón.' },
+  { id: 'about', section: 'Acerca de Mí', codename: 'Expediente', description: 'Perfil, formación y objetivos del desarrollador.' },
+  { id: 'projects', section: 'Proyectos', codename: 'Proyectos', description: 'Despliegues completados en el campo de batalla.' },
+  { id: 'skills', section: 'Habilidades y Experiencia', codename: 'War Journal', description: 'Arsenal técnico, registro de servicio y formación.' },
+  { id: 'contact', section: 'Contacto y Redes', codename: 'Credits', description: 'Establece comunicación con el escuadrón.' },
 ];
 
 export const profile: Profile = {
@@ -73,29 +81,38 @@ export const profile: Profile = {
 
 export const projects: Project[] = [
   {
+    title: "Don't Pet Me",
+    kind: 'Videojuego 3D',
+    description:
+      'Videojuego 3D desarrollado en equipo con Unity, protagonizado por Mochi, un hámster. Varios niveles, HUD con controles y sistema de guardado de partida.',
+    stack: ['Unity', 'C#', 'Git'],
+    repoUrl: 'https://github.com/BryanChuc2509/DontPetMe',
+    // itchUrl: 'https://<usuario>.itch.io/dont-pet-me',
+  },
+  {
     title: 'Sitio de eventos — Moria MKT',
+    kind: 'Web · Backend',
     description:
       'Base de datos de un sitio web para la organización de eventos y actividades recreativas, y su conexión con el frontend para presentar la información.',
     stack: ['MySQL', 'MySQL Workbench', 'JavaScript'],
   },
   {
-    title: "Don't Pet Me",
-    description:
-      'Videojuego 3D desarrollado en equipo con Unity: varios niveles, HUD con controles y sistema de guardado de partida.',
-    stack: ['Unity', 'C#', 'Git'],
-    repoUrl: 'https://github.com/BryanChuc2509/DontPetMe',
-  },
-  {
     title: 'Portafolio interactivo',
+    kind: 'Web · Frontend',
     description:
       'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones modales.',
-    stack: ['Astro', 'TypeScript', 'Tailwind CSS'],
+    stack: ['Astro', 'Tailwind CSS'],
   },
 ];
 
 export const skills: SkillGroup[] = [
-  { category: 'Backend y datos', items: ['Python', 'MySQL', 'MySQL Workbench', 'Diseño de bases de datos', 'Pruebas'] },
-  { category: 'Frontend', items: ['JavaScript', 'React'] },
+  {
+    category: 'Backend y datos',
+    items: ['C#', '.NET', 'Python', 'MySQL', 'MySQL Workbench', 'Azure SQL', 'Diseño de bases de datos', 'Pruebas'],
+  },
+  { category: 'Frontend', items: ['JavaScript', 'React', 'Astro', 'Tailwind CSS'] },
+  { category: 'DevOps y herramientas', items: ['Docker', 'Git'] },
+  { category: 'Videojuegos y 3D', items: ['Unity', 'Blender'] },
   { category: 'Diseño UX/UI', items: ['Investigación de usuarios', 'Diseño de interfaz (UI)', 'Wireframes', 'Prototipado'] },
   { category: 'Habilidades blandas', items: ['Colaboración', 'Comunicación', 'Entrega a tiempo'] },
 ];
@@ -141,7 +158,7 @@ export const education: Education[] = [
 ];
 
 export const socials: SocialLink[] = [
-  { label: 'GitHub', url: 'https://github.com/IIsunnyII' },
-  { label: 'Correo', url: 'mailto:Ahuizotl2912@gmail.com' },
-  // Pendiente: añadir LinkedIn cuando esté disponible.
+  { label: 'GitHub', handle: 'IIsunnyII', url: 'https://github.com/IIsunnyII', button: 'X' },
+  { label: 'Correo', handle: 'Ahuizotl2912@gmail.com', url: 'mailto:Ahuizotl2912@gmail.com', button: 'A' },
+  // Pendiente: LinkedIn → { label: 'LinkedIn', handle: '…', url: 'https://www.linkedin.com/in/…', button: 'Y' },
 ];

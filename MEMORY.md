@@ -10,6 +10,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Estilo del menú:** etiquetas en Oswald 600; activa en `--color-select` (#ff4d1f) con flecha roja y placa oscura texturizada detrás; inactivas en `--color-menu-idle`. Subtítulos en Saira Condensed. Panel Tac-Com translúcido con trazos finos arriba/abajo. Barra de controles `fixed` al borde inferior (`.controls-bar`).
 - **Componentes:** `menu/MainMenu`, `hud/HudPanel`, `ui/ControlsBar`, `ui/XboxButton`, `views/ViewShell` (+ About/Projects/Skills/Contact).
 - **Vistas:** `<dialog>` nativo con `showModal()` (foco atrapado y Esc gratis). Estado y navegación en `src/scripts/menu.ts`.
+- **Sistema «expediente militar» (todas las vistas):** cabecera «Sección 0N — {codename}» + indicador de 4 segmentos + línea carmesí; clases compartidas en `global.css`: `dossier-cell/label/value`, `section-title`, `tac-panel`. `font-gears` es alias de Oswald. `codename` en `MenuItem` (Expediente, Proyectos, War Journal, Credits).
+- **Contacto:** cada `SocialLink` tiene `button` (A/X/Y) y `handle`; dentro de una vista, A/X/Y (teclado o mando) activan `[data-shortcut]`. War Journal muestra «×N» = proyectos que usan esa tecnología (no niveles inventados).
 - **Controles:** ↑↓/W S navegar · Enter (A) entrar · Esc/Retroceso (B) volver · Q/E o RePág/AvPág (LB/RB) cambiar sección · Gamepad API (D-pad, stick, A, B, LB, RB).
 - **Fuentes:** auto-alojadas con `@fontsource` (no CDN de Google): Oswald 500–700 (`font-heading`: h1, menú, títulos del HUD y de las vistas), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
@@ -20,6 +22,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - El preflight de Tailwind pone `margin: 0` a `<dialog>`: añadir `margin: auto` para centrarlo. No poner clases `flex/grid` en el `<dialog>` (anulan el `display: none` cerrado); usar un contenedor interno.
 - Las capturas justo tras abrir un dialog salen vacías por la animación de entrada (0,4 s): esperar ~1 s antes de validar.
 - El navegador del panel no resuelve Google Fonts → usar `@fontsource`.
+- Al cerrar un `<dialog>`, el navegador devuelve el foco al elemento previo y su `focus` reescribe el índice activo: en `cycle()` calcular el destino antes de cerrar y enfocar el ítem destino antes de abrir.
 - Servidor: `npx astro dev --background` (puerto 4321); `npx astro dev stop` para detenerlo.
 
 ## Próximos pasos

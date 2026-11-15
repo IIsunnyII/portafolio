@@ -1,10 +1,11 @@
 /**
  * Navegación del menú principal estilo consola.
  * Teclado: ↑/↓ (o W/S) navegar · Enter/Espacio (A) entrar · Esc/Retroceso (B) volver · Q/E (LB/RB) cambiar sección.
- * Mando: D-pad / stick, A, B, LB, RB mediante la Gamepad API.
+ * Mando: D-pad / stick, A, B, X, Y, LB, RB mediante la Gamepad API.
+ * Dentro de una vista, A/X/Y activan el elemento con `data-shortcut` correspondiente (p. ej. canales de contacto).
  */
 
-type Action = 'up' | 'down' | 'select' | 'back' | 'prev' | 'next';
+type Action = 'up' | 'down' | 'select' | 'back' | 'prev' | 'next' | 'x' | 'y';
 
 export function initMenu(): void {
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-menu-item]'));
@@ -44,10 +45,24 @@ export function initMenu(): void {
 
   /** Cambia de sección; si hay una vista abierta, abre la siguiente. */
   function cycle(delta: number): void {
+    // Calcular el destino ANTES de cerrar: al cerrar, el navegador devuelve el foco
+    // al elemento previo y su evento `focus` reescribe `index`.
+    const target = index + delta;
     const wasOpen = Boolean(openDialog());
     if (wasOpen) openDialog()?.close();
-    setActive(index + delta, !wasOpen);
+    // Enfocar el ítem destino antes de abrir, para que al cerrar la vista el foco vuelva a él.
+    setActive(target, true);
     if (wasOpen) open(index);
+  }
+
+  /** Activa el atajo (A/X/Y) de la vista abierta, con un destello visual. */
+  function shortcut(btn: 'A' | 'X' | 'Y'): boolean {
+    const target = openDialog()?.querySelector<HTMLElement>(`[data-shortcut="${btn}"]`);
+    if (!target) return false;
+    target.classList.add('is-pressed');
+    window.setTimeout(() => target.classList.remove('is-pressed'), 180);
+    target.click();
+    return true;
   }
 
   function run(action: Action): void {
@@ -60,7 +75,14 @@ export function initMenu(): void {
         if (!inView) setActive(index + 1);
         break;
       case 'select':
-        if (!inView) open();
+        if (inView) shortcut('A');
+        else open();
+        break;
+      case 'x':
+        if (inView) shortcut('X');
+        break;
+      case 'y':
+        if (inView) shortcut('Y');
         break;
       case 'back':
         close();
@@ -115,6 +137,9 @@ export function initMenu(): void {
     else if (!inView && (key === 'arrowdown' || key === 's')) action = 'down';
     else if (!inView && (key === 'enter' || key === ' ') && !onMenuItem) action = 'select';
     else if (inView && key === 'backspace') action = 'back';
+    else if (inView && key === 'a') action = 'select';
+    else if (inView && key === 'x') action = 'x';
+    else if (inView && key === 'y') action = 'y';
     else if (key === 'q' || key === 'pageup') action = 'prev';
     else if (key === 'e' || key === 'pagedown') action = 'next';
     // Esc lo gestiona el <dialog> nativo; Enter/Espacio sobre un botón ya dispara click.
@@ -138,6 +163,8 @@ function initGamepad(run: (a: Action) => void): void {
     [13, 'down'],
     [0, 'select'],
     [1, 'back'],
+    [2, 'x'],
+    [3, 'y'],
     [4, 'prev'],
     [5, 'next'],
   ];
