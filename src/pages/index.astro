@@ -26,7 +26,7 @@ const views: Record<MenuId, typeof AboutView> = {
   <div class="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col px-4 sm:px-8 lg:px-14">
     <header class="boot-in flex items-start justify-between gap-4 pt-6 sm:pt-10">
       <div>
-        <h1 class="metal-text font-display text-4xl leading-none font-bold tracking-[0.08em] uppercase sm:text-6xl">
+        <h1 class="metal-text font-stencil text-4xl leading-none tracking-[0.06em] uppercase sm:text-6xl">
           {profile.name}
         </h1>
         <p class="mt-3 flex items-center gap-3 font-display text-sm font-semibold tracking-[0.4em] text-hud uppercase sm:text-base">
@@ -40,22 +40,25 @@ const views: Record<MenuId, typeof AboutView> = {
       </p>
     </header>
 
-    <main class="grid flex-1 content-center gap-8 py-10 lg:grid-cols-[minmax(320px,460px)_minmax(320px,440px)] lg:justify-between lg:gap-16">
+    <main class="grid flex-1 content-center gap-8 pt-10 pb-24 lg:grid-cols-[minmax(320px,480px)_minmax(320px,420px)] lg:justify-between lg:gap-16">
       <MainMenu items={menu} />
       <div class="lg:self-end">
         <HudPanel items={menu} />
       </div>
     </main>
 
-    <footer class="boot-in border-t border-steel-600/40 py-4" style="animation-delay:.6s">
+  </div>
+
+  <footer class="controls-bar boot-in" style="animation-delay:.6s">
+    <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-14">
       <div class="hidden sm:block">
         <ControlsBar mode="menu" />
       </div>
-      <p class="text-center font-display text-xs tracking-[0.3em] text-steel-400 uppercase sm:hidden">
+      <p class="py-1 text-center font-condensed text-xs font-semibold tracking-[0.3em] text-bone/70 uppercase sm:hidden">
         Toca una opción para entrar
       </p>
-    </footer>
-  </div>
+    </div>
+  </footer>
 
   {
     menu.map((item) => {

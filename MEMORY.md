@@ -5,12 +5,13 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Ubicación:** `/Users/sunny/gow2-portfolio` (separado del repo de Unity `DontPetMe`).
 - **Entorno del Agente:** MCPs (GitHub, Figma, Chrome DevTools); Skills `frontend-design`, `web-design-guidelines`, `systematic-debugging`, `clean-git-attribution` (commits sin firma de IA).
 - **Escalabilidad:** Estructura preparada para SDD (`specs/`, `docs/`).
-- **Temática:** UI inspirada en el menú de *Gears of War 2*. El emblema del cielo es **original** (no el Crimson Omen oficial, que es marca registrada); se puede sustituir por imagen propia.
-- **Fondo:** `BackgroundCompositor.astro` 100 % procedural (cielo en gradientes, nubes/humo con `feTurbulence`, ruinas SVG generadas con semilla en `skyline.ts`, fuego con `mix-blend-mode: screen`, brasas, grano, scanlines, viñeta). Prop opcional `image` para foto panorámica en `public/assets/backgrounds/`.
+- **Temática:** Réplica del menú de *Gears of War 2*, con la imagen de fondo que aportó el usuario (Crimson Omen en piedra).
+- **Fondo:** `BackgroundCompositor.astro` = imagen `public/assets/backgrounds/menu-bg.webp` (1024×576; sustituir por versión en alta resolución con el mismo nombre) + capas animadas: fuego (`mix-blend-mode: screen`), humo, brasas, grano y viñeta. `skyline.ts` queda sólo por `createRng`.
+- **Estilo del menú:** etiquetas en Saira Stencil One; activa en `--color-select` (#ff4d1f) con flecha roja y placa oscura texturizada detrás; inactivas en `--color-menu-idle`. Subtítulos en Saira Condensed. Panel Tac-Com translúcido con trazos finos arriba/abajo. Barra de controles `fixed` al borde inferior (`.controls-bar`).
 - **Componentes:** `menu/MainMenu`, `hud/HudPanel`, `ui/ControlsBar`, `ui/XboxButton`, `views/ViewShell` (+ About/Projects/Skills/Contact).
 - **Vistas:** `<dialog>` nativo con `showModal()` (foco atrapado y Esc gratis). Estado y navegación en `src/scripts/menu.ts`.
 - **Controles:** ↑↓/W S navegar · Enter (A) entrar · Esc/Retroceso (B) volver · Q/E o RePág/AvPág (LB/RB) cambiar sección · Gamepad API (D-pad, stick, A, B, LB, RB).
-- **Fuentes:** auto-alojadas con `@fontsource` (Chakra Petch display, Rajdhani cuerpo). Sin peticiones externas.
+- **Fuentes:** auto-alojadas con `@fontsource`: Saira Stencil One (`font-stencil`), Saira Condensed (`font-condensed`), Chakra Petch (`font-display`), Rajdhani (`font-body`). Sin peticiones externas.
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
 - **Mapeo del Menú:** Solo Campaign → Acerca de Mí · Multiplayer / Horde → Proyectos · War Journal → Habilidades y Experiencia · Credits → Contacto y Redes.
 

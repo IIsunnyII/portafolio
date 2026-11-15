@@ -14,6 +14,11 @@
 
   --font-display: "Chakra Petch", "Eurostile", "Rajdhani", ui-sans-serif, sans-serif;
   --font-body: "Rajdhani", "Chakra Petch", ui-sans-serif, sans-serif;
+  --font-stencil: "Saira Stencil One", "Eurostile", "Chakra Petch", ui-sans-serif, sans-serif;
+  --font-condensed: "Saira Condensed", "Eurostile Condensed", "Rajdhani", ui-sans-serif, sans-serif;
+
+  --color-select: #ff4d1f;
+  --color-menu-idle: #8d8e91;
   /* Fuentes auto-alojadas vía @fontsource (importadas en Layout.astro) */
 }
 
@@ -103,6 +108,18 @@ body {
     background: rgb(139 0 0 / 0.25);
     border: 1px solid rgb(224 38 43 / 0.35);
     clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+
+  /* Barra de controles pegada al borde inferior */
+  .controls-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.78));
+    border-top: 1px solid rgb(216 210 196 / 0.18);
+    box-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(4px);
   }
 
   .boot-in {
