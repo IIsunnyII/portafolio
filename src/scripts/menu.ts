@@ -10,7 +10,26 @@ type Action = 'up' | 'down' | 'select' | 'back' | 'prev' | 'next' | 'x' | 'y';
 export function initMenu(): void {
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-menu-item]'));
   const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-hud-panel]'));
+  const hud = document.querySelector<HTMLElement>('[data-hud]');
+  const nav = items[0]?.closest('nav');
   if (items.length === 0) return;
+
+  /**
+   * Alinea la caja de descripción con la opción seleccionada (sólo escritorio).
+   * Usa transform vía --sel-y: no cambia el layout, así que no puede provocar
+   * el re-centrado del menú bajo el cursor.
+   */
+  function positionHud(): void {
+    if (!hud || !nav) return;
+    const item = items[index];
+    if (!item || !window.matchMedia('(min-width: 1024px)').matches) {
+      hud.style.setProperty('--sel-y', '0px');
+      return;
+    }
+    const y = item.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    hud.style.setProperty('--sel-y', `${Math.round(y)}px`);
+  }
+  window.addEventListener('resize', () => positionHud());
 
   let index = 0;
 
@@ -34,6 +53,7 @@ export function initMenu(): void {
       if (on) p.removeAttribute('aria-hidden');
       else p.setAttribute('aria-hidden', 'true');
     });
+    positionHud();
     if (focus) items[index]?.focus({ preventScroll: true });
   }
 

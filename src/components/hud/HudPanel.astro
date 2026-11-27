@@ -31,111 +31,83 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
 };
 ---
 
-<aside class="intel boot-in" style="animation-delay:.45s" aria-label="Información de la sección">
-  <div class="rule">
-    <span class="tick" aria-hidden="true"></span>
-    <span class="font-condensed text-[0.72rem] font-semibold tracking-[0.4em] text-bone/70 uppercase">Tac-Com // Intel</span>
-    <span class="line" aria-hidden="true"></span>
-    <span class="signal" aria-hidden="true"></span>
-  </div>
-
-  <!--
-    Todos los paneles comparten la misma celda de grid: el contenedor mide siempre
-    lo que el panel más alto, así cambiar de sección no altera la altura del HUD
-    (antes el menú se re-centraba y oscilaba bajo el cursor).
-  -->
+<!--
+  Caja de descripción carmesí junto al menú. En escritorio se desplaza (sólo con
+  transform, sin afectar al layout) hasta la altura de la opción seleccionada:
+  menu.ts actualiza la variable --sel-y.
+  Todos los paneles comparten la misma celda de grid para que la caja no cambie
+  de altura (si cambiara, la fila centrada movería el menú bajo el cursor).
+-->
+<!-- El desplazamiento va en el contenedor exterior y la animación de entrada en el interior:
+     si comparten elemento, el `transform: none` final de la animación anula el desplazamiento. -->
+<aside class="hud-track" aria-label="Descripción de la sección" data-hud>
+<div class="hud boot-in" style="animation-delay:.45s">
   <div class="panels">
-  {
-    items.map((item, i) => (
-      <div
-        class="panel py-5"
-        data-hud-panel
-        data-id={item.id}
-        data-off={i !== 0 ? '' : undefined}
-        aria-hidden={i !== 0 ? 'true' : undefined}
-      >
-        <p class="font-condensed text-xs font-semibold tracking-[0.35em] text-select uppercase">Sección {pad(i + 1)} — {item.codename}</p>
-        <h2 class="mt-1 font-heading text-[1.75rem] font-semibold tracking-wide text-bone uppercase sm:text-[2.1rem]">{item.section}</h2>
-        <p id={`hud-${item.id}-desc`} class="mt-3 text-lg leading-snug text-bone/85">
-          {item.description}
-        </p>
-
-        <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-2">
-          {stats[item.id].map((s) => (
-            <div class="border-l border-select/60 pl-3">
-              <dt class="font-condensed text-[0.68rem] font-semibold tracking-[0.3em] text-menu-idle uppercase">{s.label}</dt>
-              <dd class="font-condensed text-lg font-bold tracking-wide text-bone">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    ))
-  }
+    {
+      items.map((item, i) => (
+        <div
+          class="panel"
+          data-hud-panel
+          data-id={item.id}
+          data-off={i !== 0 ? '' : undefined}
+          aria-hidden={i !== 0 ? 'true' : undefined}
+        >
+          <h2 class="sr-only">{item.section}</h2>
+          <p class="kicker-line">
+            Sección {pad(i + 1)} — {item.codename}
+          </p>
+          <p id={`hud-${item.id}-desc`} class="desc">
+            {item.description}
+          </p>
+          <dl class="stats">
+            {stats[item.id].map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
   </div>
-
-  <div class="rule">
-    <span class="line" aria-hidden="true"></span>
-    <span class="font-condensed text-[0.65rem] tracking-[0.35em] text-menu-idle uppercase" aria-hidden="true">Sec-04 · Enlace estable</span>
-    <span class="tick" aria-hidden="true"></span>
-  </div>
+</div>
 </aside>
 
 <style>
-  /* Panel transparente: sólo trazos finos arriba y abajo */
-  .intel {
+  .hud-track {
+    --sel-y: 0px;
+  }
+
+  .hud {
     position: relative;
-    padding: 0 0.75rem;
-    background: linear-gradient(90deg, rgb(8 4 4 / 0.82), rgb(8 4 4 / 0.62));
-    backdrop-filter: blur(2px);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+    padding: 0.9rem 1.4rem 1rem 2.1rem;
+    background: linear-gradient(90deg, rgb(120 6 6 / 0.88) 0%, rgb(90 4 4 / 0.78) 55%, rgb(60 2 2 / 0.25) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 110 90 / 0.25),
+      0 10px 30px -12px rgb(0 0 0 / 0.9);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
   }
 
-  @media (max-width: 767px), (pointer: coarse) {
-    .intel {
-      backdrop-filter: none;
-      background: rgb(8 4 4 / 0.85);
+  /* Flecha roja apuntando a la izquierda (hacia el menú), alineada con la descripción */
+  .hud::before {
+    content: "";
+    position: absolute;
+    top: 1.85rem;
+    left: 0.55rem;
+    width: 0.95rem;
+    height: 1.25rem;
+    background: #ff2323;
+    clip-path: polygon(100% 0, 58% 50%, 100% 100%, 52% 100%, 0 50%, 52% 0);
+    filter: drop-shadow(0 0 5px rgb(255 30 30 / 0.85));
+  }
+
+  /* Escritorio: la caja sigue a la opción seleccionada */
+  @media (min-width: 1024px) {
+    .hud-track {
+      transform: translateY(var(--sel-y));
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-  }
-
-  .rule {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem 0;
-    border-top: 1px solid rgb(216 210 196 / 0.35);
-  }
-
-  .rule:last-child {
-    border-top: 0;
-    border-bottom: 1px solid rgb(216 210 196 / 0.35);
-  }
-
-  .line {
-    flex: 1;
-    height: 1px;
-    background: repeating-linear-gradient(90deg, rgb(216 210 196 / 0.35) 0 6px, transparent 6px 10px);
-  }
-
-  .tick {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-top: 2px solid var(--color-select);
-    border-left: 2px solid var(--color-select);
-  }
-
-  .rule:last-child .tick {
-    border: 0;
-    border-bottom: 2px solid var(--color-select);
-    border-right: 2px solid var(--color-select);
-  }
-
-  .signal {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
-    background: var(--color-select);
-    box-shadow: 0 0 8px var(--color-select);
-    animation: blink 1.4s steps(2) infinite;
   }
 
   .panels {
@@ -151,23 +123,59 @@ const stats: Record<MenuId, { label: string; value: string }[]> = {
   }
 
   .panel:not([data-off]) {
-    animation: hud-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: desc-in 0.2s ease-out;
   }
 
-  @keyframes hud-in {
+  .kicker-line {
+    font-family: var(--font-condensed);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgb(255 214 204 / 0.85);
+  }
+
+  .desc {
+    margin-top: 0.3rem;
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgb(255 200 190 / 0.25);
+  }
+
+  .stats dt {
+    font-family: var(--font-condensed);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgb(255 214 204 / 0.8);
+  }
+
+  .stats dd {
+    font-family: var(--font-condensed);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+
+  @keyframes desc-in {
     from {
       opacity: 0;
-      clip-path: inset(0 100% 0 0);
     }
     to {
       opacity: 1;
-      clip-path: inset(0);
-    }
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0.25;
     }
   }
 </style>

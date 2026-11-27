@@ -40,11 +40,9 @@ const views: Record<MenuId, typeof AboutView> = {
       </p>
     </header>
 
-    <main class="grid flex-1 content-center gap-8 pt-10 pb-24 lg:grid-cols-[minmax(340px,600px)_minmax(320px,420px)] lg:justify-between lg:gap-16">
+    <main class="grid flex-1 content-center items-start gap-6 pt-10 pb-24 lg:grid-cols-[minmax(0,600px)_minmax(0,420px)] lg:gap-0">
       <MainMenu items={menu} />
-      <div class="lg:self-end">
-        <HudPanel items={menu} />
-      </div>
+      <HudPanel items={menu} />
     </main>
 
   </div>
