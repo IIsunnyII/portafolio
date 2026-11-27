@@ -37,6 +37,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - **CV descargable:** `public/assets/cv/CV_Ahuizotl_Morales.pdf` (copia del CV «Ingeniero Jr Proyectos»), ruta en `profile.cvUrl`. En el menú: «X CV descargable» abajo a la derecha (ControlsBar modo menu; LB/RB pasaron a la izquierda); tecla/botón X en el menú lo descarga (dentro de una vista X sigue siendo atajo de la vista). En móvil, enlace en el pie. OJO: el PDF incluye teléfono y dirección del usuario → quedan públicos al publicar.
 
+- **Proyectos destacados (elección del usuario):** Don't Pet Me y este portafolio van primero con `featured: true` (etiqueta dorada «★ Destacado»). Don't Pet Me tiene itch.io: https://iisunnyii29.itch.io/dont-petme. El botón A abre `itchUrl ?? liveUrl ?? repoUrl` (lo jugable/visible antes que el código). Portada de Don't Pet Me (petición del usuario): `public/assets/projects/dont-pet-me.jpg`, generada con `npm run cover:dpm` (scripts/cover.swift: captura propia D8_mochi_heroe + título en Oswald; args opcionales de zoom/encuadre para dejar a Mochi a la derecha).
+
 ## Aprendizajes y errores a evitar
 - Tailwind 4 no usa `tailwind.config.js`: los tokens van en `@theme` dentro del CSS.
 - El preflight de Tailwind pone `margin: 0` a `<dialog>`: añadir `margin: auto` para centrarlo. No poner clases `flex/grid` en el `<dialog>` (anulan el `display: none` cerrado); usar un contenedor interno.
@@ -57,4 +59,4 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - [x] Datos reales cargados desde el CV (perfil, experiencia Moria MKT, formación UT Cancún + Cisco, habilidades). Se añadió `education` al modelo y la sección «Formación» en SkillsView.
 - [x] GitHub del usuario: https://github.com/IIsunnyII (en Contacto y Redes).
 - [x] Foto del usuario en `public/assets/avatar.jpg` (recorte 480×480 centrado en la cara; en B/N sin tinte rojo, sólo viñeta neutra — el usuario pidió quitar el filtro rojo).
-- [ ] Pendiente del usuario: URL de LinkedIn, URL de itch.io, confirmar proyecto Don't Pet Me y si incluir Video-Game-Tournament-System. Teléfono y dirección del CV se omitieron a propósito (privacidad).
+- [ ] Pendiente del usuario: URL de LinkedIn, confirmar proyecto Don't Pet Me y si incluir Video-Game-Tournament-System. Teléfono y dirección del CV se omitieron a propósito (privacidad).

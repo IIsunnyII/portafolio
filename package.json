@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "og": "swift scripts/og-image.swift public/assets/backgrounds/menu-bg.webp node_modules/@fontsource/oswald/files public/og-image.jpg"
+    "og": "swift scripts/og-image.swift public/assets/backgrounds/menu-bg.webp node_modules/@fontsource/oswald/files public/og-image.jpg",
+    "cover:dpm": "swift scripts/cover.swift ../DontPetMe/Capturas_Presentacion/D8_mochi_heroe.png node_modules/@fontsource/oswald/files public/assets/projects/dont-pet-me.jpg 'Videojuego 3D' \"Don't Pet Me\" 'Unity · C# · itch.io' 1.75 0.53 0.42 0.84 0.5"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.0",

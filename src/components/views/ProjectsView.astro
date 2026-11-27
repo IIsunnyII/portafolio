@@ -11,7 +11,8 @@ import XboxButton from '../ui/XboxButton.astro';
 const pad = (n: number) => String(n).padStart(2, '0');
 const isExternal = (url: string) => /^https?:\/\//.test(url);
 const ext = (url: string) => (isExternal(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
-const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? p.liveUrl;
+/** Enlace del botón A: primero lo jugable o visible (itch.io, sitio), después el código */
+const primaryLink = (p: (typeof projects)[number]) => p.itchUrl ?? p.liveUrl ?? p.repoUrl;
 ---
 
 <div class="projects mx-auto w-full max-w-[1080px]" data-projects>
@@ -59,6 +60,7 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
               ))}
             </span>
 
+            {p.featured && <span class="featured">★ Destacado</span>}
             <span class="slot-title">{p.title}</span>
             <span class="slot-sub">{p.kind}</span>
 
@@ -120,7 +122,7 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
                 )}
                 {p.itchUrl && (
                   <a class="tac-link" href={p.itchUrl} {...ext(p.itchUrl)} data-shortcut={link === p.itchUrl ? 'A' : undefined}>
-                    itch.io <span aria-hidden="true">›</span>
+                    Descargar en itch.io <span aria-hidden="true">›</span>
                   </a>
                 )}
                 {p.liveUrl && (
@@ -314,6 +316,23 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
     font-size: 0.8rem;
     color: #e2cf9c;
     text-shadow: 0 1px 1px rgb(0 0 0 / 0.9);
+  }
+
+  .featured {
+    margin-top: 0.5rem;
+    padding: 0.1rem 0.55rem;
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #1a1208;
+    background: linear-gradient(180deg, #f1dfb0, #c9a660);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+  }
+
+  .featured + .slot-title {
+    margin-top: 0.4rem;
   }
 
   .slot-title {

@@ -40,6 +40,8 @@ export interface Project {
   image?: string;
   /** Tipo de despliegue mostrado en la tarjeta (p. ej. «Videojuego», «Web») */
   kind: string;
+  /** Proyecto destacado: va primero y lleva la etiqueta «Destacado» */
+  featured?: boolean;
 }
 
 export interface SkillGroup {
@@ -92,6 +94,28 @@ export const profile: Profile = {
 
 export const projects: Project[] = [
   {
+    title: "Don't Pet Me",
+    kind: 'Videojuego 3D',
+    featured: true,
+    description:
+      'Videojuego 3D desarrollado en equipo con Unity, protagonizado por Mochi, un hámster. Varios niveles, HUD con controles y sistema de guardado de partida.',
+    stack: ['Unity', 'C#', 'Git'],
+    repoUrl: 'https://github.com/BryanChuc2509/DontPetMe',
+    itchUrl: 'https://iisunnyii29.itch.io/dont-petme',
+    image: '/assets/projects/dont-pet-me.jpg',
+  },
+  {
+    title: 'Portafolio interactivo',
+    kind: 'Web · Frontend',
+    featured: true,
+    description:
+      'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones a pantalla completa.',
+    stack: ['Astro', 'Tailwind CSS', 'TypeScript'],
+    image: '/assets/projects/portafolio.jpg',
+    repoUrl: 'https://github.com/IIsunnyII/portafolio',
+    liveUrl: 'https://ahuizotl-morales.vercel.app',
+  },
+  {
     title: 'Sitio web de consultoría de software',
     kind: 'Web · Trabajo en equipo',
     description:
@@ -111,25 +135,6 @@ export const projects: Project[] = [
     description:
       'Proyecto en la Universidad Tecnológica de Cancún: creación de tablas y relaciones, y consultas SQL para obtener y revisar información.',
     stack: ['SQL Server', 'Consultas SQL'],
-  },
-  {
-    title: "Don't Pet Me",
-    kind: 'Videojuego 3D',
-    description:
-      'Videojuego 3D desarrollado en equipo con Unity, protagonizado por Mochi, un hámster. Varios niveles, HUD con controles y sistema de guardado de partida.',
-    stack: ['Unity', 'C#', 'Git'],
-    repoUrl: 'https://github.com/BryanChuc2509/DontPetMe',
-    // itchUrl: 'https://<usuario>.itch.io/dont-pet-me',
-  },
-  {
-    title: 'Portafolio interactivo',
-    kind: 'Web · Frontend',
-    description:
-      'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones a pantalla completa.',
-    stack: ['Astro', 'Tailwind CSS', 'TypeScript'],
-    image: '/assets/projects/portafolio.jpg',
-    repoUrl: 'https://github.com/IIsunnyII/portafolio',
-    liveUrl: 'https://ahuizotl-morales.vercel.app',
   },
 ];
 
