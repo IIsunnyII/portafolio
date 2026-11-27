@@ -107,6 +107,9 @@ export const projects: Project[] = [
     description:
       'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones modales.',
     stack: ['Astro', 'Tailwind CSS'],
+    image: '/assets/projects/portafolio.jpg',
+    repoUrl: 'https://github.com/IIsunnyII/portafolio',
+    liveUrl: 'https://ahuizotl-morales.vercel.app',
   },
 ];
 

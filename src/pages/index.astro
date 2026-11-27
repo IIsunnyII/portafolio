@@ -18,12 +18,21 @@ const views: Record<MenuId, typeof AboutView> = {
   skills: SkillsView,
   contact: ContactView,
 };
+
+/** Pistas de botones de la pantalla de Proyectos (estilo consola) */
+const projectHints = [
+  { btn: 'A' as const, label: 'Abrir', action: 'select' },
+  { btn: 'B' as const, label: 'Volver', action: 'back' },
+  { btn: 'DPAD' as const, label: 'Cambiar despliegue' },
+  { btn: 'LB' as const, label: 'Sección anterior', action: 'prev' },
+  { btn: 'RB' as const, label: 'Sección siguiente', action: 'next' },
+];
 ---
 
 <Layout title={`${profile.name} — ${profile.role}`} description={profile.metaDescription}>
   <BackgroundCompositor />
 
-  <div class="relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col px-4 sm:px-8 lg:px-14">
+  <div class="main-ui relative z-10 mx-auto flex min-h-dvh max-w-[1600px] flex-col px-4 sm:px-8 lg:px-14">
     <header class="boot-in flex items-start justify-between gap-4 pt-6 sm:pt-10">
       <div>
         <h1 class="metal-text font-heading text-5xl leading-none font-bold tracking-[0.06em] uppercase sm:text-7xl">
@@ -47,7 +56,7 @@ const views: Record<MenuId, typeof AboutView> = {
 
   </div>
 
-  <footer class="controls-bar boot-in" style="animation-delay:.6s">
+  <footer class="main-ui controls-bar boot-in" style="animation-delay:.6s">
     <div class="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-14">
       <div class="hidden sm:block">
         <ControlsBar mode="menu" />
@@ -62,7 +71,15 @@ const views: Record<MenuId, typeof AboutView> = {
     menu.map((item, i) => {
       const View = views[item.id];
       return (
-        <ViewShell id={item.id} index={i + 1} total={menu.length} codename={item.codename} title={item.section}>
+        <ViewShell
+          id={item.id}
+          index={i + 1}
+          total={menu.length}
+          codename={item.codename}
+          title={item.section}
+          layout={item.id === 'projects' ? 'screen' : 'panel'}
+          hints={item.id === 'projects' ? projectHints : []}
+        >
           <View />
         </ViewShell>
       );

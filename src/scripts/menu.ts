@@ -5,7 +5,7 @@
  * Dentro de una vista, A/X/Y activan el elemento con `data-shortcut` correspondiente (p. ej. canales de contacto).
  */
 
-type Action = 'up' | 'down' | 'select' | 'back' | 'prev' | 'next' | 'x' | 'y';
+type Action = 'up' | 'down' | 'left' | 'right' | 'select' | 'back' | 'prev' | 'next' | 'x' | 'y';
 
 export function initMenu(): void {
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-menu-item]'));
@@ -83,7 +83,10 @@ export function initMenu(): void {
 
   /** Activa el atajo (A/X/Y) de la vista abierta, con un destello visual. */
   function shortcut(btn: 'A' | 'X' | 'Y'): boolean {
-    const target = openDialog()?.querySelector<HTMLElement>(`[data-shortcut="${btn}"]`);
+    // Ignora atajos de paneles inactivos (p. ej. el detalle de un proyecto no seleccionado)
+    const target = Array.from(
+      openDialog()?.querySelectorAll<HTMLElement>(`[data-shortcut="${btn}"]`) ?? [],
+    ).find((el) => !el.closest('[data-off]'));
     if (!target) return false;
     target.classList.add('is-pressed');
     window.setTimeout(() => target.classList.remove('is-pressed'), 180);
@@ -103,6 +106,11 @@ export function initMenu(): void {
       case 'select':
         if (inView) shortcut('A');
         else open();
+        break;
+      case 'left':
+      case 'right':
+        // Navegación horizontal dentro de la vista (p. ej. ranuras de Proyectos)
+        openDialog()?.dispatchEvent(new CustomEvent('view:nav', { detail: action === 'left' ? -1 : 1 }));
         break;
       case 'x':
         if (inView) shortcut('X');
@@ -171,6 +179,8 @@ export function initMenu(): void {
     else if (inView && key === 'a') action = 'select';
     else if (inView && key === 'x') action = 'x';
     else if (inView && key === 'y') action = 'y';
+    else if (inView && key === 'arrowleft') action = 'left';
+    else if (inView && key === 'arrowright') action = 'right';
     else if (key === 'q' || key === 'pageup') action = 'prev';
     else if (key === 'e' || key === 'pagedown') action = 'next';
     // Esc lo gestiona el <dialog> nativo; Enter/Espacio sobre un botón ya dispara click.
@@ -196,6 +206,8 @@ function initGamepad(run: (a: Action) => void): void {
     [1, 'back'],
     [2, 'x'],
     [3, 'y'],
+    [14, 'left'],
+    [15, 'right'],
     [4, 'prev'],
     [5, 'next'],
   ];

@@ -1,111 +1,419 @@
 ---
+/**
+ * Proyectos con disposición de «selección de ranura»: columnas con insignia,
+ * título, tipo, miniatura y datos; la ranura seleccionada se resalta en rojo con
+ * el glifo A. Debajo, el detalle del proyecto seleccionado.
+ * Navegación: clic/hover, ←/→ o D-pad (evento `view:nav` que emite menu.ts), A abre el enlace.
+ */
 import { projects } from '../../data/portfolio';
+import XboxButton from '../ui/XboxButton.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isExternal = (url: string) => /^https?:\/\//.test(url);
 const ext = (url: string) => (isExternal(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
-
-const totalTech = new Set(projects.flatMap((p) => p.stack)).size;
+const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? p.liveUrl;
 ---
 
-<dl class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-  <div class="dossier-cell">
-    <dt class="dossier-label">Despliegues</dt>
-    <dd class="dossier-value font-gears">{pad(projects.length)}</dd>
-  </div>
-  <div class="dossier-cell">
-    <dt class="dossier-label">Tecnologías</dt>
-    <dd class="dossier-value font-gears">{pad(totalTech)}</dd>
-  </div>
-  <div class="dossier-cell col-span-2 sm:col-span-1">
-    <dt class="dossier-label">Estado</dt>
-    <dd class="dossier-value font-gears">Operativo</dd>
-  </div>
-</dl>
+<div class="projects mx-auto w-full max-w-[1080px]" data-projects>
+  <p class="slots-title">Seleccionar despliegue</p>
 
-<h3 class="section-title">Registro de despliegues</h3>
-
-<ul class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-  {
-    projects.map((p, i) => (
-      <li class="tac-panel flex flex-col">
-        <div class="thumb">
-          {p.image ? (
-            <img src={p.image} alt={`Captura de ${p.title}`} loading="lazy" class="h-full w-full object-cover" />
-          ) : (
-            <span class="font-gears text-6xl font-bold text-white/10" aria-hidden="true">
-              {pad(i + 1)}
-            </span>
-          )}
-          <span class="badge">Despliegue {pad(i + 1)}</span>
-        </div>
-
-        <div class="flex flex-1 flex-col gap-3 p-4">
-          <div>
-            <p class="dossier-label">{p.kind}</p>
-            <h4 class="mt-1 font-gears text-2xl font-semibold tracking-wide text-bone uppercase">{p.title}</h4>
-          </div>
-          <p class="leading-snug text-bone/85">{p.description}</p>
-
-          <div>
-            <p class="dossier-label">Equipamiento</p>
-            <ul class="mt-1.5 flex flex-wrap gap-1.5" aria-label="Tecnologías">
-              {p.stack.map((s) => (
-                <li class="chip">{s}</li>
+  <ul class="slots" aria-label="Proyectos">
+    {
+      projects.map((p, i) => (
+        <li>
+          <button
+            type="button"
+            class:list={['slot', i === 0 && 'is-selected']}
+            data-slot={i}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            aria-controls={`proj-detail-${i}`}
+          >
+            {/* Insignia original: hexágono con número y alas en chevrón */}
+            <svg class="insignia" viewBox="0 0 160 84" aria-hidden="true">
+              <defs>
+                <linearGradient id={`metal-${i}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f1dfb0" />
+                  <stop offset="0.45" stop-color="#b89656" />
+                  <stop offset="0.55" stop-color="#7a5f2c" />
+                  <stop offset="1" stop-color="#d9bf86" />
+                </linearGradient>
+              </defs>
+              <g fill={`url(#metal-${i})`} stroke="#2a1e0c" stroke-width="1.5">
+                <path d="M54 30 L14 30 L6 36 L50 36 Z" />
+                <path d="M54 40 L22 40 L15 46 L50 46 Z" />
+                <path d="M54 50 L32 50 L26 56 L50 56 Z" />
+                <path d="M106 30 L146 30 L154 36 L110 36 Z" />
+                <path d="M106 40 L138 40 L145 46 L110 46 Z" />
+                <path d="M106 50 L128 50 L134 56 L110 56 Z" />
+                <polygon points="80,4 108,20 108,58 80,74 52,58 52,20" />
+              </g>
+              <polygon points="80,14 99,25 99,53 80,64 61,53 61,25" fill="#120c08" />
+              <text x="80" y="47" text-anchor="middle" class="insignia-num">
+                {pad(i + 1)}
+              </text>
+            </svg>
+            <span class="pips" aria-hidden="true">
+              {Array.from({ length: Math.min(p.stack.length, 3) }, () => (
+                <span>★</span>
               ))}
-            </ul>
-          </div>
+            </span>
 
-          {(p.repoUrl || p.liveUrl || p.itchUrl) && (
-            <div class="mt-auto flex flex-wrap gap-2 border-t border-steel-600/40 pt-3">
-              {p.repoUrl && (
-                <a class="tac-link" href={p.repoUrl} {...ext(p.repoUrl)}>
-                  Repositorio <span aria-hidden="true">›</span>
-                </a>
+            <span class="slot-title">{p.title}</span>
+            <span class="slot-sub">{p.kind}</span>
+
+            <span class="glyph" aria-hidden="true">
+              <XboxButton btn="A" />
+            </span>
+
+            <span class="thumb">
+              {p.image ? (
+                <img src={p.image} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span class="thumb-empty" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
               )}
-              {p.itchUrl && (
-                <a class="tac-link" href={p.itchUrl} {...ext(p.itchUrl)}>
-                  itch.io <span aria-hidden="true">›</span>
-                </a>
-              )}
-              {p.liveUrl && (
-                <a class="tac-link" href={p.liveUrl} {...ext(p.liveUrl)}>
-                  Demo <span aria-hidden="true">›</span>
-                </a>
-              )}
+            </span>
+
+            <span class="slot-meta" aria-hidden="true">
+              <span>{p.stack.slice(0, 2).join(' · ')}</span>
+              <span>{pad(p.stack.length)} TEC</span>
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- Detalles apilados en la misma celda: la altura no cambia al cambiar de ranura -->
+  <div class="details">
+    {
+      projects.map((p, i) => {
+        const link = primaryLink(p);
+        return (
+          <section
+            id={`proj-detail-${i}`}
+            class="detail"
+            data-detail={i}
+            data-off={i !== 0 ? '' : undefined}
+            aria-hidden={i !== 0 ? 'true' : undefined}
+            aria-label={p.title}
+          >
+            <p class="detail-desc">{p.description}</p>
+            <div class="detail-row">
+              <ul class="flex flex-wrap gap-1.5" aria-label="Tecnologías">
+                {p.stack.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+              <div class="flex flex-wrap gap-2">
+                {p.repoUrl && (
+                  <a
+                    class="tac-link"
+                    href={p.repoUrl}
+                    {...ext(p.repoUrl)}
+                    data-shortcut={link === p.repoUrl ? 'A' : undefined}
+                  >
+                    Repositorio <span aria-hidden="true">›</span>
+                  </a>
+                )}
+                {p.itchUrl && (
+                  <a class="tac-link" href={p.itchUrl} {...ext(p.itchUrl)} data-shortcut={link === p.itchUrl ? 'A' : undefined}>
+                    itch.io <span aria-hidden="true">›</span>
+                  </a>
+                )}
+                {p.liveUrl && (
+                  <a class="tac-link" href={p.liveUrl} {...ext(p.liveUrl)} data-shortcut={link === p.liveUrl ? 'A' : undefined}>
+                    Demo <span aria-hidden="true">›</span>
+                  </a>
+                )}
+                {!link && <span class="no-link">Sin enlace público</span>}
+              </div>
             </div>
-          )}
-        </div>
-      </li>
-    ))
+          </section>
+        );
+      })
+    }
+  </div>
+
+</div>
+
+<script>
+  function initProjects(): void {
+    const root = document.querySelector<HTMLElement>('[data-projects]');
+    const dialog = root?.closest('dialog');
+    if (!root || !dialog) return;
+    const slots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-slot]'));
+    const details = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
+    let current = 0;
+
+    const select = (i: number, focus = false) => {
+      current = (i + slots.length) % slots.length;
+      slots.forEach((s, j) => {
+        const on = j === current;
+        s.classList.toggle('is-selected', on);
+        s.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      details.forEach((d, j) => {
+        const on = j === current;
+        d.toggleAttribute('data-off', !on);
+        if (on) d.removeAttribute('aria-hidden');
+        else d.setAttribute('aria-hidden', 'true');
+      });
+      if (focus) slots[current]?.focus({ preventScroll: true });
+    };
+
+    slots.forEach((s, i) => {
+      s.addEventListener('pointerenter', () => select(i));
+      s.addEventListener('focus', () => select(i));
+      s.addEventListener('click', () => select(i));
+    });
+
+    // ←/→ y D-pad: menu.ts emite `view:nav` sobre el dialog abierto
+    dialog.addEventListener('view:nav', (e) => {
+      const delta = (e as CustomEvent<number>).detail;
+      select(current + delta, true);
+    });
   }
-</ul>
+
+  initProjects();
+</script>
 
 <style>
-  .thumb {
-    position: relative;
+  .slots-title {
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: clamp(1.05rem, 0.8rem + 0.6vw, 1.4rem);
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: #ece8df;
+    text-shadow: 0 2px 2px rgb(0 0 0 / 0.9);
+  }
+
+  .slots {
     display: grid;
-    place-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .slots {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 0;
+    }
+  }
+
+  .slot {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.8rem 1rem 0.85rem;
+    color: #d6d1c6;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Fondo de la ranura seleccionada: rojo con textura sucia */
+  .slot::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+    z-index: -1;
+    /* Rojo sucio: manchas, moteado, desgaste y bordes quemados sobre el degradado */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 -1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -2.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 2.6 -1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 85% 75% at 50% 42%, transparent 45%, rgb(25 0 0 / 0.6) 100%),
+      linear-gradient(180deg, transparent 70%, rgb(20 0 0 / 0.55) 100%),
+      linear-gradient(180deg, #a3120c 0%, #8c0d08 55%, #5c0805 100%);
+    background-size: 320px 320px, 200px 200px, 260px 260px, auto, auto, auto;
+    /* Bordes irregulares, como pintura gastada */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect x='5' y='5' width='190' height='390' fill='black' filter='url(%23r)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect x='5' y='5' width='190' height='390' fill='black' filter='url(%23r)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.6));
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .slot.is-selected::before {
+    opacity: 1;
+  }
+
+  .slot:hover {
+    color: #fff;
+  }
+
+  .slot:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    outline: 2px solid var(--color-bone);
+    pointer-events: none;
+  }
+
+  .insignia {
+    width: min(128px, 62%);
+    filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.8));
+  }
+
+  .insignia-num {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    fill: #e9d6a4;
+  }
+
+  .pips {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+    font-size: 0.8rem;
+    color: #e2cf9c;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.9);
+  }
+
+  .slot-title {
+    margin-top: 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.22em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #f3efe6;
+    text-shadow: 0 2px 2px rgb(0 0 0 / 0.9);
+  }
+
+  .slot-sub {
+    margin-top: 0.35rem;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #b9b4aa;
+  }
+
+  .is-selected .slot-sub {
+    color: #f0d9cf;
+  }
+
+  /* Glifo A sobre la miniatura: hueco reservado, sólo cambia la opacidad */
+  .glyph {
+    margin-top: auto;
+    padding: 0.6rem 0 0.3rem;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 0.15s,
+      transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .is-selected .glyph {
+    opacity: 1;
+    transform: none;
+  }
+
+  .thumb {
+    display: grid;
+    width: 100%;
     aspect-ratio: 16 / 7;
+    place-items: center;
     overflow: hidden;
     background:
       linear-gradient(160deg, rgb(139 0 0 / 0.45), transparent 60%),
-      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 6px, transparent 6px 12px),
-      #121214;
-    border-bottom: 1px solid rgb(138 141 148 / 0.2);
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.04) 0 6px, transparent 6px 12px),
+      #141212;
+    border: 2px solid #1a1a1a;
+    box-shadow:
+      0 0 0 1px rgb(216 210 196 / 0.25),
+      0 6px 14px rgb(0 0 0 / 0.7);
+    filter: sepia(0.25) saturate(0.85);
   }
 
-  .badge {
-    position: absolute;
-    top: 0.6rem;
-    left: 0.6rem;
-    padding: 0.15rem 0.5rem;
-    font-family: var(--font-gears);
-    font-size: 0.68rem;
+  .is-selected .thumb {
+    filter: none;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .thumb-empty {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    font-weight: 700;
+    color: rgb(255 255 255 / 0.12);
+  }
+
+  .slot-meta {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.55rem;
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.25em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    background: var(--color-omen);
+    color: #a9a49a;
+  }
+
+  .is-selected .slot-meta {
+    color: #f0d9cf;
+  }
+
+  /* Detalle del proyecto seleccionado */
+  .details {
+    display: grid;
+    margin-top: 1.25rem;
+  }
+
+  .detail {
+    grid-area: 1 / 1;
+    padding: 0.9rem 1rem 0;
+    text-align: center;
+    background: radial-gradient(ellipse 60% 100% at 50% 0%, rgb(120 6 6 / 0.35), transparent 75%);
+    border-top: 1px solid rgb(255 64 72 / 0.35);
+  }
+
+  .detail[data-off] {
+    visibility: hidden;
+  }
+
+  .detail:not([data-off]) {
+    animation: detail-in 0.2s ease-out;
+  }
+
+  .detail-desc {
+    max-width: 62ch;
+    margin-inline: auto;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
   }
 
   .tac-link {
@@ -119,14 +427,15 @@ const totalTech = new Set(projects.flatMap((p) => p.stack)).size;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--color-bone);
-    border: 1px solid rgb(224 38 43 / 0.45);
-    background: rgb(139 0 0 / 0.2);
+    border: 1px solid rgb(255 64 72 / 0.5);
+    background: rgb(139 0 0 / 0.3);
     transition:
       background 0.15s,
       color 0.15s;
   }
 
-  .tac-link:hover {
+  .tac-link:hover,
+  .tac-link.is-pressed {
     background: var(--color-omen);
     color: #fff;
   }
@@ -134,5 +443,23 @@ const totalTech = new Set(projects.flatMap((p) => p.stack)).size;
   .tac-link:focus-visible {
     outline: 2px solid var(--color-bone);
     outline-offset: 2px;
+  }
+
+  .no-link {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9a49a;
+  }
+
+
+  @keyframes detail-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 </style>

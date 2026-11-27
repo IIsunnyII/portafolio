@@ -29,6 +29,11 @@ html {
   color-scheme: dark;
 }
 
+/* Pantallas completas (Proyectos): se ve el fondo del menú, pero no su interfaz */
+html:has(dialog.view-screen[open]) .main-ui {
+  visibility: hidden;
+}
+
 html:has(dialog[open]) {
   overflow: hidden;
 }

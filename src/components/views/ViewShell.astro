@@ -1,7 +1,22 @@
 ---
-/** Contenedor modal (dialog nativo) para cada sección del menú. */
+/**
+ * Contenedor modal (dialog nativo) para cada sección del menú.
+ * - layout="panel": ventana con marco, cabecera y barra de controles.
+ * - layout="screen": pantalla completa estilo menú de consola, sin marco ni cabecera
+ *   visible; sólo el contenido y una fila centrada de pistas de botones.
+ */
 import type { MenuId } from '../../data/portfolio';
 import ControlsBar from '../ui/ControlsBar.astro';
+import XboxButton from '../ui/XboxButton.astro';
+
+type Btn = 'A' | 'B' | 'X' | 'Y' | 'LB' | 'RB';
+
+interface Hint {
+  btn: Btn | 'DPAD';
+  label: string;
+  /** Acción de menu.ts al hacer clic (back, prev, next, select…) */
+  action?: string;
+}
 
 interface Props {
   id: MenuId;
@@ -12,12 +27,52 @@ interface Props {
   /** Nombre en clave («War Journal», «Credits»…) */
   codename: string;
   title: string;
+  layout?: 'panel' | 'screen';
+  /** Pistas de botones del layout "screen" */
+  hints?: Hint[];
 }
 
-const { id, index, total, codename, title } = Astro.props;
+const { id, index, total, codename, title, layout = 'panel', hints = [] } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
+{
+  layout === 'screen' ? (
+    <dialog id={`view-${id}`} class="view view-screen" aria-labelledby={`view-${id}-title`} data-view={id}>
+      <div class="screen-inner">
+        <h2 id={`view-${id}-title`} class="sr-only">
+          Sección {pad(index)} — {title}
+        </h2>
+        <div class="screen-body">
+          <slot />
+        </div>
+        <footer class="screen-hints" role="toolbar" aria-label="Controles">
+          {hints.map((h) => {
+            const content = (
+              <>
+                {h.btn === 'DPAD' ? (
+                  <span class="dpad" aria-hidden="true">
+                    <kbd>◀</kbd>
+                    <kbd>▶</kbd>
+                  </span>
+                ) : (
+                  <XboxButton btn={h.btn} />
+                )}
+                <span>{h.label}</span>
+              </>
+            );
+            return h.action ? (
+              <button type="button" class="hint" data-action={h.action}>
+                {content}
+              </button>
+            ) : (
+              <span class="hint">{content}</span>
+            );
+          })}
+        </footer>
+      </div>
+    </dialog>
+  ) : (
 <dialog id={`view-${id}`} class="view" aria-labelledby={`view-${id}-title`} data-view={id}>
   <div class="view-inner hud-frame">
     <header class="view-header flex items-start justify-between gap-4 px-5 py-4 sm:px-8 sm:py-5">
@@ -50,8 +105,118 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </footer>
   </div>
 </dialog>
+  )
+}
 
 <style>
+  /* ── Layout "screen": pantalla completa estilo consola ── */
+  .view.view-screen {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+  }
+
+  /* Translúcido: deja ver el fondo animado del menú (imagen, fuego, brasas), sólo oscurecido */
+  .view.view-screen::backdrop {
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 45%, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.7) 100%),
+      rgb(20 0 0 / 0.25);
+    backdrop-filter: none;
+  }
+
+  .screen-inner {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding: clamp(1.5rem, 5vh, 4rem) clamp(1rem, 4vw, 3rem) 1.25rem;
+    /* Viñeta y franjas negras arriba/abajo, como en pantalla de consola */
+    background:
+      linear-gradient(180deg, rgb(0 0 0 / 0.75) 0%, transparent 14%, transparent 84%, rgb(0 0 0 / 0.8) 100%),
+      radial-gradient(ellipse 85% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.75) 100%);
+  }
+
+  .view-screen[open] .screen-inner {
+    animation: screen-in 0.35s ease-out;
+  }
+
+  .screen-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--color-omen) transparent;
+  }
+
+  /* Centrado «seguro»: con margin auto el contenido que desborda sigue siendo alcanzable arriba */
+  .screen-body > :global(*) {
+    margin-block: auto;
+  }
+
+  .screen-hints {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 2rem;
+    padding-top: 1rem;
+  }
+
+  .screen-hints .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f2eee6;
+    text-shadow: 0 2px 2px rgb(0 0 0 / 0.9);
+  }
+
+  .screen-hints button.hint {
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .screen-hints button.hint:hover {
+    transform: translateY(-1px);
+  }
+
+  .screen-hints button.hint:focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 4px;
+  }
+
+  .dpad {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .dpad kbd {
+    display: inline-grid;
+    width: 1.35rem;
+    height: 1.35rem;
+    place-items: center;
+    font-size: 0.55rem;
+    color: #e8e3d8;
+    border-radius: 0.2rem;
+    background: linear-gradient(180deg, #4a4c52, #222327);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.15),
+      0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ── Layout "panel" ── */
   .view {
     margin: auto;
     width: min(1100px, calc(100% - 2rem));
