@@ -30,6 +30,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - **Tokens:** `@theme` en `src/styles/global.css` (`omen`, `hud`, `steel-*`, `bone`) + clases `hud-frame`, `metal-text`, `kicker`, `chip`, `boot-in`.
 - **Menú:** sólo nombres en español (sin etiquetas en inglés ni subtítulos): Acerca de Mí · Proyectos · Habilidades y Experiencia · Contacto y Redes. El HUD y las vistas usan «Sección 0N» como antetítulo.
 
+- **Regla de botones (petición del usuario):** nada de botones duplicados que hagan lo mismo. La fila de pistas de la pantalla (B Volver, LB/RB, ◀▶) es la única para esas acciones; las fichas no llevan «B Cerrar», Habilidades no lleva «B Menú principal», y Proyectos no muestra «A Abrir» (el enlace del detalle ya lo hace; el glifo A de la ranura indica el atajo). Los atajos de teclado/mando siguen activos.
+
 ## Aprendizajes y errores a evitar
 - Tailwind 4 no usa `tailwind.config.js`: los tokens van en `@theme` dentro del CSS.
 - El preflight de Tailwind pone `margin: 0` a `<dialog>`: añadir `margin: auto` para centrarlo. No poner clases `flex/grid` en el `<dialog>` (anulan el `display: none` cerrado); usar un contenedor interno.

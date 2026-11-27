@@ -12,9 +12,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const isExternal = (url: string) => /^https?:\/\//.test(url);
 const firstName = profile.name.split(' ')[0];
 
-/** Acción de menu.ts para cada botón (A = select dentro de una vista) */
-const actionFor = { A: 'select', X: 'x', Y: 'y' } as const;
-
 const info = [
   { k: 'Operador', v: profile.name },
   { k: 'Zona', v: profile.location },
@@ -73,15 +70,4 @@ const info = [
       ¿Tienes un proyecto, una vacante o una idea? Abre un canal y {firstName} responderá a la brevedad.
     </p>
   </section>
-
-  <Fragment slot="hints">
-    {
-      socials.map((s) => (
-        <button type="button" class="fc-hint" data-action={actionFor[s.button]}>
-          <XboxButton btn={s.button} /> {s.label}
-        </button>
-      ))
-    }
-    <button type="button" class="fc-hint" data-action="back"><XboxButton btn="B" /> Cerrar</button>
-  </Fragment>
 </FileCard>

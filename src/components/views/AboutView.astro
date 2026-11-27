@@ -4,7 +4,6 @@
  * dos columnas de datos (perfil | totales reales) e informe.
  */
 import { education, experience, profile, projects, skills } from '../../data/portfolio';
-import XboxButton from '../ui/XboxButton.astro';
 import FileCard from './FileCard.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -63,6 +62,4 @@ const right = [
     <h4 id="about-report">Informe</h4>
     <p>{profile.summary}</p>
   </section>
-
-  <button slot="hints" type="button" class="fc-hint" data-action="back"><XboxButton btn="B" /> Cerrar</button>
 </FileCard>

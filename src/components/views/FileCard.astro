@@ -3,7 +3,8 @@
  * Ficha de papel gastado sobre una página de cuaderno (diseño original).
  * La usan Acerca de Mí y Contacto. Contenido:
  * - slot por defecto: cuerpo de la ficha (usar las clases .fc-stats/.fc-stat/.fc-report/.fc-link)
- * - slot "hints": botones de la esquina inferior derecha (clase .fc-hint)
+ * - slot "hints" (opcional): botones propios de la ficha (clase .fc-hint). No repetir
+ *   acciones que ya están en la fila de pistas de la pantalla (B Volver, LB/RB).
  */
 import { profile } from '../../data/portfolio';
 
@@ -62,9 +63,13 @@ const initials = profile.name
 
       <slot />
 
-      <footer class="fc-hints">
-        <slot name="hints" />
-      </footer>
+      {
+        Astro.slots.has('hints') && (
+          <footer class="fc-hints">
+            <slot name="hints" />
+          </footer>
+        )
+      }
     </div>
   </article>
 </div>

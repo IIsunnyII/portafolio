@@ -5,7 +5,6 @@
  * derecha; al pasar el cursor, un trazo de pincel negro resalta la fila.
  */
 import { education, experience, projects, skills } from '../../data/portfolio';
-import XboxButton from '../ui/XboxButton.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -134,8 +133,6 @@ const firstYear = Math.min(...education.map((e) => Number.parseInt(e.period, 10)
         <span>Misiones {pad(experience.length)}</span>
         <span>En servicio desde {firstYear}</span>
       </p>
-
-      <button type="button" class="back-hint" data-action="back"><XboxButton btn="B" /> Menú principal</button>
     </section>
   </div>
 </div>
@@ -427,24 +424,4 @@ const firstYear = Math.min(...education.map((e) => Number.parseInt(e.period, 10)
     mix-blend-mode: multiply;
   }
 
-  .back-hint {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: 1rem;
-    font-family: var(--font-body);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .back-hint:hover {
-    text-decoration: underline;
-  }
-
-  .back-hint:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
 </style>
