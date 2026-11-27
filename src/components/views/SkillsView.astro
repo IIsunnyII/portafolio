@@ -1,85 +1,109 @@
 ---
+/**
+ * Habilidades y Experiencia como cuaderno de campaña abierto (diseño original):
+ * dos páginas de papel envejecido, listas con casilla, guía punteada y valor a la
+ * derecha; al pasar el cursor, un trazo de pincel negro resalta la fila.
+ */
 import { education, experience, projects, skills } from '../../data/portfolio';
+import XboxButton from '../ui/XboxButton.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Proyectos en los que aparece cada tecnología (dato real, no un nivel inventado). */
+/** Proyectos del portafolio en los que aparece la tecnología (dato real, no un nivel inventado). */
 const deployments = (skill: string) =>
   projects.filter((p) => p.stack.some((s) => s.toLowerCase() === skill.toLowerCase())).length;
 
-const totalSkills = skills.reduce((n, g) => n + g.items.length, 0);
-const firstYear = Math.min(
-  ...education.map((e) => Number.parseInt(e.period, 10)).filter((n) => Number.isFinite(n)),
-);
+// Reparte las categorías entre páginas: la izquierda llena hasta ~20 filas, el resto continúa a la derecha.
+const LEFT_ROWS = 20;
+const leftGroups: typeof skills = [];
+const rightGroups: typeof skills = [];
+let rows = 0;
+for (const g of skills) {
+  const size = g.items.length + 1;
+  if (rightGroups.length === 0 && rows + size <= LEFT_ROWS) {
+    leftGroups.push(g);
+    rows += size;
+  } else {
+    rightGroups.push(g);
+  }
+}
 
-const stats = [
-  { label: 'Arsenal', value: pad(totalSkills) },
-  { label: 'Misiones', value: pad(experience.length) },
-  { label: 'Entrenamientos', value: pad(education.length) },
-  { label: 'En servicio desde', value: String(firstYear) },
-];
+const totalSkills = skills.reduce((n, g) => n + g.items.length, 0);
+const firstYear = Math.min(...education.map((e) => Number.parseInt(e.period, 10)).filter(Number.isFinite));
 ---
 
-<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-  {
-    stats.map((s) => (
-      <div class="dossier-cell">
-        <dt class="dossier-label">{s.label}</dt>
-        <dd class="dossier-value font-gears text-2xl">{s.value}</dd>
-      </div>
-    ))
-  }
-</dl>
-
-<div class="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
-  <section aria-labelledby="wj-arsenal">
-    <h3 id="wj-arsenal" class="section-title">Arsenal</h3>
-    <div class="mt-4 grid gap-3 sm:grid-cols-2">
-      {
-        skills.map((g) => (
-          <div class="tac-panel p-4">
-            <div class="flex items-baseline justify-between gap-3">
-              <p class="font-gears text-lg font-semibold tracking-wide uppercase">{g.category}</p>
-              <span class="dossier-label">{pad(g.items.length)}</span>
-            </div>
-            <ul class="mt-3 flex flex-wrap gap-1.5">
+<div class="journal" aria-label="Diario de servicio">
+  <div class="book">
+    <!-- Página izquierda -->
+    <section class="page page-left" aria-labelledby="wj-arsenal">
+      <p class="page-head">War Journal</p>
+      <h3 id="wj-arsenal" class="page-title">Arsenal</h3>
+      <ul class="rows">
+        {
+          leftGroups.map((g) => (
+            <>
+              <li class="row row-group">
+                <span class="label">{g.category}</span>
+                <span class="leader" aria-hidden="true" />
+                <span class="value">{pad(g.items.length)}</span>
+              </li>
               {g.items.map((s) => {
                 const n = deployments(s);
                 return (
-                  <li class="chip" title={n ? `Usado en ${n} proyecto${n > 1 ? 's' : ''}` : undefined}>
-                    {s}
-                    {n > 0 && (
-                      <span class="ml-1.5 text-select" aria-label={`, usado en ${n} proyecto${n > 1 ? 's' : ''}`}>
-                        ×{n}
-                      </span>
-                    )}
+                  <li class="row row-item">
+                    <span class:list={['box', n > 0 && 'box-on']} aria-hidden="true" />
+                    <span class="label">{s}</span>
+                    <span class="leader" aria-hidden="true" />
+                    <span class="value">
+                      {n > 0 ? `×${n}` : '—'}
+                      <span class="sr-only">{n > 0 ? `, usado en ${n} proyecto${n > 1 ? 's' : ''}` : ', sin proyectos aún'}</span>
+                    </span>
                   </li>
                 );
               })}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-    <p class="mt-3 text-sm text-steel-400">
-      <span class="text-select">×N</span> = proyectos de este portafolio donde se usó la tecnología.
-    </p>
-  </section>
+            </>
+          ))
+        }
+      </ul>
+      <p class="legend">
+        <span class="box box-on" aria-hidden="true"></span> Usado en proyectos del portafolio · ×N = nº de proyectos
+      </p>
+    </section>
 
-  <div class="space-y-10">
-    <section aria-labelledby="wj-log">
-      <h3 id="wj-log" class="section-title">Registro de servicio</h3>
-      <ol class="mt-4 space-y-3">
+    <!-- Página derecha -->
+    <section class="page page-right" aria-label="Competencias, servicio y entrenamiento">
+      <p class="page-head">War Journal</p>
+
+      {
+        rightGroups.length > 0 && (
+          <ul class="rows">
+            {rightGroups.map((g) => (
+              <>
+                <li class="row row-group">
+                  <span class="label">{g.category}</span>
+                  <span class="leader" aria-hidden="true" />
+                  <span class="value">{pad(g.items.length)}</span>
+                </li>
+                <li class="row row-item row-inline">
+                  <span class="label">{g.items.join(' · ')}</span>
+                </li>
+              </>
+            ))}
+          </ul>
+        )
+      }
+
+      <h3 class="page-subtitle">Registro de servicio</h3>
+      <ul class="rows">
         {
-          experience.map((e, i) => (
-            <li class="tac-panel p-4">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <p class="dossier-label">Misión {pad(i + 1)}</p>
-                <p class="dossier-label">{e.period}</p>
-              </div>
-              <p class="mt-1 font-gears text-xl font-semibold uppercase">{e.position}</p>
-              <p class="text-bone/80">{e.company}</p>
-              <ul class="mt-2 list-['–_'] space-y-1 pl-4 text-bone/85">
+          experience.map((e) => (
+            <li class="row row-entry">
+              <span class="label">
+                <strong>{e.position}</strong> — {e.company}
+              </span>
+              <span class="leader" aria-hidden="true" />
+              <span class="value">{e.period}</span>
+              <ul class="notes">
                 {e.highlights.map((h) => (
                   <li>{h}</li>
                 ))}
@@ -87,22 +111,315 @@ const stats = [
             </li>
           ))
         }
-      </ol>
-    </section>
+      </ul>
 
-    <section aria-labelledby="wj-edu">
-      <h3 id="wj-edu" class="section-title">Entrenamiento</h3>
-      <ol class="mt-4 space-y-2">
+      <h3 class="page-subtitle">Entrenamiento</h3>
+      <ul class="rows">
         {
           education.map((ed) => (
-            <li class="dossier-cell">
-              <p class="dossier-label">{ed.period}</p>
-              <p class="mt-0.5 font-semibold">{ed.title}</p>
-              <p class="text-sm text-bone/75">{ed.institution}</p>
+            <li class="row row-entry">
+              <span class="label">
+                <strong>{ed.title}</strong>
+              </span>
+              <span class="leader" aria-hidden="true" />
+              <span class="value">{ed.period}</span>
+              <span class="sub">{ed.institution}</span>
             </li>
           ))
         }
-      </ol>
+      </ul>
+
+      <p class="stamp" aria-label={`Arsenal ${totalSkills}, misiones ${experience.length}, en servicio desde ${firstYear}`}>
+        <span>Arsenal {pad(totalSkills)}</span>
+        <span>Misiones {pad(experience.length)}</span>
+        <span>En servicio desde {firstYear}</span>
+      </p>
+
+      <button type="button" class="back-hint" data-action="back"><XboxButton btn="B" /> Menú principal</button>
     </section>
   </div>
 </div>
+
+<style>
+  .journal {
+    --ink: #1d1813;
+    --ink-soft: #4a3f33;
+    --paper: #d9ccb0;
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  /* Tapa oscura detrás de las páginas */
+  .book {
+    position: relative;
+    display: grid;
+    gap: 0;
+    padding: 10px;
+    background:
+      radial-gradient(ellipse at 50% 50%, #2a2724, #141210 70%);
+    border-radius: 6px;
+    box-shadow:
+      0 30px 60px -20px rgb(0 0 0 / 0.95),
+      inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+
+  @media (min-width: 900px) {
+    .book {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Papel envejecido: manchas, fibras y bordes oscurecidos (procedural) */
+  .page {
+    position: relative;
+    padding: 1.4rem 1.6rem 1.25rem;
+    color: var(--ink);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.14 0 0 0 1.5 -0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 1.6 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #e2d6bb 0%, #d6c8a9 60%, #c9b994 100%);
+    background-size: 640px 640px, 220px 220px, auto;
+    box-shadow: inset 0 0 40px rgb(80 55 25 / 0.45);
+  }
+
+  /* Lomo: sombra hacia el centro del cuaderno */
+  @media (min-width: 900px) {
+    .page-left {
+      border-radius: 4px 0 0 4px;
+      box-shadow:
+        inset 0 0 40px rgb(80 55 25 / 0.45),
+        inset -28px 0 30px -18px rgb(40 25 10 / 0.6);
+    }
+
+    .page-right {
+      border-radius: 0 4px 4px 0;
+      box-shadow:
+        inset 0 0 40px rgb(80 55 25 / 0.45),
+        inset 28px 0 30px -18px rgb(40 25 10 / 0.6);
+    }
+  }
+
+  .page-head {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 5px solid var(--ink);
+    padding-bottom: 0.3rem;
+  }
+
+  .page-title {
+    margin-top: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .page-subtitle {
+    margin-top: 1rem;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 2px solid rgb(29 24 19 / 0.6);
+  }
+
+  .rows {
+    margin-top: 0.4rem;
+  }
+
+  .row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    padding: 0.08rem 0.4rem;
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .row-item {
+    padding-left: 1.6rem;
+    font-weight: 600;
+  }
+
+  .row-inline {
+    padding-left: 1.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .row-group {
+    margin-top: 0.3rem;
+    font-size: 1.08rem;
+  }
+
+  /* Trazo de pincel negro al pasar el cursor */
+  .row::before {
+    content: "";
+    position: absolute;
+    /* 12px arriba/abajo reservados para las vetas y goterones de la pintura */
+    inset: -12px -18px -12px -14px;
+    z-index: -1;
+    background: #0f0d0b;
+    /* Pincel del primer diseño compuesto por capas (unión):
+       - bordes superior/inferior: mitades del pincel con ALTURA FIJA (24px), sólo se estiran a lo ancho,
+         así las vetas se ven igual en filas de 1 o de 5 líneas;
+       - cuerpo: pincel completo estirado (aporta las colas laterales);
+       - núcleo sólido en la caja del texto, tapado por la parte sólida de los bordes. */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 20' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 20 400 20' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 20' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 20 400 20' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%25' y='-35%25' width='110%25' height='170%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .6' numOctaves='2' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg fill='black' filter='url(%23b)'%3E%3Cpath d='M8 9 L392 4 L380 20 L398 34 L4 33 L12 21 Z'/%3E%3Ccircle cx='38' cy='2.2' r='1.1'/%3E%3Ccircle cx='97' cy='1.6' r='0.8'/%3E%3Ccircle cx='163' cy='2.4' r='1.3'/%3E%3Ccircle cx='241' cy='1.8' r='0.9'/%3E%3Ccircle cx='318' cy='2.6' r='1.2'/%3E%3Ccircle cx='365' cy='1.5' r='0.7'/%3E%3Ccircle cx='22' cy='37.6' r='1'/%3E%3Ccircle cx='88' cy='38.4' r='1.3'/%3E%3Ccircle cx='149' cy='37.9' r='0.8'/%3E%3Ccircle cx='207' cy='38.6' r='1.1'/%3E%3Ccircle cx='276' cy='37.7' r='0.9'/%3E%3Ccircle cx='344' cy='38.3' r='1.2'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    -webkit-mask-size: 100% 24px, 100% 24px, 100% 100%, calc(100% - 32px) calc(100% - 24px);
+    mask-size: 100% 24px, 100% 24px, 100% 100%, calc(100% - 32px) calc(100% - 24px);
+    -webkit-mask-position: 0 0, 0 100%, 0 0, 14px 12px;
+    mask-position: 0 0, 0 100%, 0 0, 14px 12px;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    /* Ligera inclinación, como trazado a mano */
+    transform: rotate(-0.3deg);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .row:hover::before {
+    opacity: 1;
+  }
+
+  .row:hover,
+  .row:hover .value,
+  .row:hover .sub,
+  .row:hover .notes {
+    color: #f4efe4;
+  }
+
+  .row:hover .box {
+    border-color: #f4efe4;
+  }
+
+  .row:hover .leader {
+    opacity: 0;
+  }
+
+  .label {
+    min-width: 0;
+  }
+
+  .leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 2px dotted rgb(29 24 19 / 0.45);
+    transform: translateY(-0.3em);
+  }
+
+  .value {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .sub,
+  .notes {
+    flex-basis: 100%;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .notes {
+    margin-top: 0.1rem;
+    padding-left: 1rem;
+    list-style: "– ";
+  }
+
+  /* Casilla: vacía o tachada en rojo (usada en proyectos) */
+  .box {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-left: -1.2rem;
+    border: 1.5px solid var(--ink);
+  }
+
+  .box-on::after {
+    content: "✕";
+    position: absolute;
+    inset: -0.45rem -0.25rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #a3120c;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    padding-left: 1.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .legend .box {
+    margin-left: -1.2rem;
+  }
+
+  /* Sello de tinta con totales */
+  .stamp {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin-top: 1rem;
+    padding: 0.3rem 0.7rem;
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(150 25 20 / 0.85);
+    border: 2px solid rgb(150 25 20 / 0.7);
+    transform: rotate(-2deg);
+    mix-blend-mode: multiply;
+  }
+
+  .back-hint {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .back-hint:hover {
+    text-decoration: underline;
+  }
+
+  .back-hint:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>

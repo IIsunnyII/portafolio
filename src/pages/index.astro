@@ -27,6 +27,19 @@ const projectHints = [
   { btn: 'LB' as const, label: 'Sección anterior', action: 'prev' },
   { btn: 'RB' as const, label: 'Sección siguiente', action: 'next' },
 ];
+
+/** Pistas de la pantalla de Habilidades y Experiencia (cuaderno) */
+const journalHints = [
+  { btn: 'B' as const, label: 'Volver', action: 'back' },
+  { btn: 'LB' as const, label: 'Sección anterior', action: 'prev' },
+  { btn: 'RB' as const, label: 'Sección siguiente', action: 'next' },
+];
+
+/** Secciones que se muestran a pantalla completa, con sus pistas de botones */
+const screenHints: Partial<Record<MenuId, typeof projectHints | typeof journalHints>> = {
+  projects: projectHints,
+  skills: journalHints,
+};
 ---
 
 <Layout title={`${profile.name} — ${profile.role}`} description={profile.metaDescription}>
@@ -77,8 +90,8 @@ const projectHints = [
           total={menu.length}
           codename={item.codename}
           title={item.section}
-          layout={item.id === 'projects' ? 'screen' : 'panel'}
-          hints={item.id === 'projects' ? projectHints : []}
+          layout={screenHints[item.id] ? 'screen' : 'panel'}
+          hints={screenHints[item.id] ?? []}
         >
           <View />
         </ViewShell>
