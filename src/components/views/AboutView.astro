@@ -1,6 +1,13 @@
 ---
-import { profile } from '../../data/portfolio';
+/**
+ * Acerca de Mí como «ficha del operador» (diseño original): una página de cuaderno al
+ * fondo y, delante, una ficha con barra oscura, franja clara con el nombre, dos columnas
+ * de datos (etiqueta a la izquierda, valor a la derecha), anillas de carpeta y pista B.
+ */
+import { education, experience, profile, projects, skills } from '../../data/portfolio';
+import XboxButton from '../ui/XboxButton.astro';
 
+const pad = (n: number) => String(n).padStart(2, '0');
 const initials = profile.name
   .split(/\s+/)
   .map((w) => w[0])
@@ -8,80 +15,402 @@ const initials = profile.name
   .slice(0, 2)
   .toUpperCase();
 
-const dossier = [
+const totalSkills = skills.reduce((n, g) => n + g.items.length, 0);
+const firstYear = Math.min(...education.map((e) => Number.parseInt(e.period, 10)).filter(Number.isFinite));
+
+const left = [
   { k: 'Nombre', v: profile.name },
   { k: 'Clase', v: profile.role },
   { k: 'Zona', v: profile.location },
   { k: 'Estado', v: profile.status },
 ];
+
+const right = [
+  { k: 'Proyectos', v: pad(projects.length) },
+  { k: 'Tecnologías', v: pad(totalSkills) },
+  { k: 'Misiones', v: pad(experience.length) },
+  { k: 'Entrenamientos', v: pad(education.length) },
+  { k: 'En servicio desde', v: String(firstYear) },
+];
 ---
 
-<div class="grid gap-8 md:grid-cols-[220px_1fr]">
-  <div class="flex flex-col items-center gap-4 md:items-start">
-    <div class="avatar">
-      {
-        profile.avatar ? (
-          <img
-            src={profile.avatar}
-            alt={`Retrato de ${profile.name}`}
-            width="480"
-            height="480"
-            loading="lazy"
-            decoding="async"
-            class="h-full w-full object-cover"
-          />
-        ) : (
-          <span class="font-gears text-6xl font-bold text-bone/80" aria-hidden="true">{initials}</span>
-        )
-      }
+<div class="about">
+  <!-- Página de cuaderno al fondo -->
+  <div class="back-page paper" aria-hidden="true">
+    <p class="bp-head">Expediente personal</p>
+    <p class="bp-title"><span>◀</span> Perfil del operador <span>▶</span></p>
+    <div class="bp-row"><span>Registro</span><span>Actual</span></div>
+    <p class="bp-foot">Expediente N.º {pad(1)} · {profile.location}</p>
+  </div>
+
+  <!-- Ficha principal -->
+  <article class="card" aria-labelledby="about-name">
+    <header class="card-bar">Ficha del operador</header>
+
+    <div class="card-paper paper">
+      <span class="rings" aria-hidden="true"><i></i><i></i><i></i></span>
+
+      <div class="name-strip">
+        <div class="avatar">
+          {
+            profile.avatar ? (
+              <img src={profile.avatar} alt={`Retrato de ${profile.name}`} width="480" height="480" loading="lazy" decoding="async" />
+            ) : (
+              <span aria-hidden="true">{initials}</span>
+            )
+          }
+        </div>
+        <div class="min-w-0">
+          <h3 id="about-name" class="name">{profile.name}</h3>
+          <p class="role">{profile.role}</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <dl class="col">
+          {
+            left.map((r) => (
+              <div class="stat">
+                <dt>{r.k}</dt>
+                <dd>{r.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <dl class="col">
+          {
+            right.map((r) => (
+              <div class="stat">
+                <dt>{r.k}</dt>
+                <dd class="num">{r.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <section class="report" aria-labelledby="about-report">
+        <h4 id="about-report">Informe</h4>
+        <p>{profile.summary}</p>
+      </section>
+
+      <footer class="card-hints">
+        <button type="button" class="card-hint" data-action="back"><XboxButton btn="B" /> Cerrar</button>
+      </footer>
     </div>
-    <p class="chip">{profile.status}</p>
-  </div>
-
-  <div>
-    <h3 class="section-title">Datos del operador</h3>
-    <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-      {
-        dossier.map((d) => (
-          <div class="dossier-cell">
-            <dt class="dossier-label">{d.k}</dt>
-            <dd class="dossier-value">{d.v}</dd>
-          </div>
-        ))
-      }
-    </dl>
-
-    <h3 class="section-title mt-8">Informe</h3>
-    <p class="mt-2 max-w-prose text-lg leading-relaxed text-bone/90">{profile.summary}</p>
-  </div>
+  </article>
 </div>
 
 <style>
-  .avatar {
+  .about {
+    --ink: #1d1813;
+    --ink-soft: #4a3f33;
     position: relative;
     display: grid;
-    place-items: center;
-    width: 200px;
-    aspect-ratio: 1;
-    overflow: hidden;
+    width: 100%;
+    max-width: 980px;
+    margin-inline: auto;
+    padding: 4.5rem 0 3rem;
+  }
+
+  /* Papel envejecido y gastado (procedural): manchas, borrones, rayones, fibras,
+     una mancha de aro, pliegues y bordes tostados */
+  .paper {
+    color: var(--ink);
     background:
-      radial-gradient(circle at 50% 30%, rgb(139 0 0 / 0.5), transparent 70%),
-      #111;
-    border: 1px solid rgb(216 210 196 / 0.25);
-    clip-path: polygon(12% 0, 100% 0, 100% 88%, 88% 100%, 0 100%, 0 12%);
-    box-shadow: inset 0 0 40px rgb(0 0 0 / 0.8);
+      /* mancha de aro (taza) */
+      radial-gradient(circle at 82% 30%, transparent 46px, rgb(110 70 30 / 0.22) 48px, rgb(110 70 30 / 0.08) 53px, transparent 58px),
+      /* pliegues: uno vertical y uno horizontal */
+      linear-gradient(90deg, transparent calc(62% - 2px), rgb(255 250 235 / 0.35) calc(62% - 1px), rgb(60 40 20 / 0.28) 62%, transparent calc(62% + 3px)),
+      linear-gradient(180deg, transparent calc(58% - 2px), rgb(255 250 235 / 0.3) calc(58% - 1px), rgb(60 40 20 / 0.22) 58%, transparent calc(58% + 3px)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .35' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.97 0 0 0 0 0.9 0 0 0 3 -2.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 3 -2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='5' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.21 0 0 0 0 0.1 0 0 0 2.1 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 1.9 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 120% 110% at 40% 35%, transparent 55%, rgb(90 55 20 / 0.35) 100%),
+      linear-gradient(180deg, #e3d8c0 0%, #d4c6a6 60%, #c2b28e 100%);
+    background-size: auto, auto, auto, 300px 300px, 420px 420px, 640px 640px, 220px 220px, auto, auto;
+  }
+
+  /* ── Página de fondo ── */
+  .back-page {
+    position: absolute;
+    inset: 0 9% 0 14%;
+    z-index: 0;
+    padding: 0.9rem 1.4rem;
+    box-shadow:
+      inset 0 0 55px rgb(80 50 20 / 0.65),
+      inset 0 0 8px rgb(60 35 10 / 0.6),
+      0 24px 50px -20px rgb(0 0 0 / 0.9);
+    transform: rotate(-0.6deg);
+    filter: brightness(0.82);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect x='5' y='5' width='390' height='290' fill='black' filter='url(%23t)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect x='5' y='5' width='390' height='290' fill='black' filter='url(%23t)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+
+  .bp-head {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    border-bottom: 6px solid var(--ink);
+    padding-bottom: 0.25rem;
+  }
+
+  .bp-title {
+    margin-top: 0.4rem;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .bp-title span {
+    font-size: 1.1rem;
+  }
+
+  .bp-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .bp-foot {
+    position: absolute;
+    left: 1.4rem;
+    right: 1.4rem;
+    bottom: 0.7rem;
+    padding-top: 0.3rem;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-top: 2px solid rgb(29 24 19 / 0.5);
+  }
+
+  /* ── Ficha ── */
+  .card {
+    position: relative;
+    z-index: 1;
+    margin-top: 3.2rem;
+    box-shadow:
+      0 30px 60px -20px rgb(0 0 0 / 0.95),
+      0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+
+  .card-bar {
+    padding: 0.55rem 1rem 0.55rem 2.6rem;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f2eee6;
+    background: linear-gradient(180deg, #2a2724, #171513);
+    border-bottom: 3px solid #0d0b09;
+  }
+
+  .card-paper {
+    position: relative;
+    padding: 0 1.25rem 0.75rem 2.6rem;
+    box-shadow:
+      inset 0 0 50px rgb(80 50 20 / 0.5),
+      inset 0 0 6px rgb(60 35 10 / 0.5);
+  }
+
+  /* Anillas de carpeta en el borde izquierdo */
+  .rings {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+
+  .rings i {
+    display: block;
+    width: 0.7rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0b0a09, #3a3633 55%, #0b0a09);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  /* Franja clara con el nombre */
+  .name-strip {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 -1.25rem 0 -0.6rem;
+    padding: 0.6rem 1.25rem 0.6rem 0.9rem;
+    background: rgb(250 247 240 / 0.78);
+    border-bottom: 4px solid var(--ink);
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    width: 4.25rem;
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #f2eee6;
+    background: #1d1813;
+    border: 2px solid var(--ink);
   }
 
   .avatar img {
-    filter: grayscale(1) contrast(1.08) brightness(0.95);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08);
   }
 
-  /* Viñeta neutra en los bordes (sin tinte de color) */
-  .avatar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 30px rgb(0 0 0 / 0.6);
-    pointer-events: none;
+  .name {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .role {
+    margin-top: 0.15rem;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #8f1410;
+  }
+
+  /* Dos columnas de datos: etiqueta a la izquierda, valor a la derecha */
+  .stats {
+    display: grid;
+    gap: 0 3rem;
+    padding: 0.8rem 0 0.4rem;
+  }
+
+  @media (min-width: 760px) {
+    .stats {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+
+  .stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.12rem 0;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    font-weight: 700;
+    border-bottom: 1px solid rgb(29 24 19 / 0.12);
+  }
+
+  .stat dt,
+  .stat dd {
+    text-shadow: 0 0 3px rgb(240 232 214 / 0.8);
+  }
+
+  .stat dt {
+    color: var(--ink);
+  }
+
+  .stat dd {
+    text-align: right;
+    color: var(--ink);
+  }
+
+  .stat .num {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+  }
+
+  .report {
+    margin-top: 0.8rem;
+    padding-top: 0.6rem;
+    border-top: 2px solid rgb(29 24 19 / 0.45);
+  }
+
+  .report h4 {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .report p {
+    margin-top: 0.3rem;
+    max-width: 75ch;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #241d16;
+    text-shadow: 0 0 3px rgb(240 232 214 / 0.85);
+  }
+
+  .card-hints {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgb(29 24 19 / 0.25);
+  }
+
+  .card-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .card-hint:hover {
+    text-decoration: underline;
+  }
+
+  .card-hint:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 639px) {
+    .about {
+      padding-top: 3.5rem;
+    }
+
+    .back-page {
+      inset: 0 2% 0 6%;
+    }
+
+    .card {
+      margin-top: 2.6rem;
+    }
+
+    .name-strip {
+      gap: 0.75rem;
+    }
+
+    .avatar {
+      width: 3.25rem;
+    }
   }
 </style>

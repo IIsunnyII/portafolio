@@ -37,6 +37,7 @@ const journalHints = [
 
 /** Secciones que se muestran a pantalla completa, con sus pistas de botones */
 const screenHints: Partial<Record<MenuId, typeof projectHints | typeof journalHints>> = {
+  about: journalHints,
   projects: projectHints,
   skills: journalHints,
 };
