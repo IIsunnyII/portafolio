@@ -70,8 +70,8 @@ arrow.line(to: NSPoint(x: 50, y: 152)); arrow.close(); arrow.fill()
 text("PORTAFOLIO", font(26, .semibold), red, kern: 8, x: 80, baseline: 180)
 text("AHUIZOTL MORALES", font(112, .bold), bone, kern: 4, x: 76, baseline: 320, shadow: true)
 NSRect(x: 80, y: 360, width: 70, height: 4).fill()
-text("DESARROLLADOR BACKEND", font(38, .semibold), red, kern: 10, x: 170, baseline: 375)
-text("C# · .NET · PYTHON · MYSQL · UNITY", font(26, .medium), bone, kern: 5, x: 80, baseline: 440)
+text("DESARROLLADOR FULLSTACK", font(38, .semibold), red, kern: 10, x: 170, baseline: 375)
+text("SQL SERVER · MYSQL · PYTHON · NODE.JS · REACT", font(26, .medium), bone, kern: 5, x: 80, baseline: 440)
 
 // Barra inferior
 NSColor(white: 0, alpha: 0.6).setFill(); NSRect(x: 0, y: H - 70, width: W, height: 70).fill()

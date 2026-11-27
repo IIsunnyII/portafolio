@@ -16,6 +16,7 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
 
 <div class="projects mx-auto w-full max-w-[1080px]" data-projects>
   <p class="slots-title">Seleccionar despliegue</p>
+  <p class="slots-count" aria-live="polite"><span data-slot-count>01</span> / {pad(projects.length)}</p>
 
   <ul class="slots" aria-label="Proyectos">
     {
@@ -160,6 +161,16 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
         if (on) d.removeAttribute('aria-hidden');
         else d.setAttribute('aria-hidden', 'true');
       });
+      const track = root.querySelector<HTMLElement>('.slots');
+      const item = slots[current]?.parentElement;
+      if (track && item && track.scrollWidth > track.clientWidth) {
+        const left = item.offsetLeft - track.offsetLeft;
+        const right = left + item.offsetWidth;
+        if (left < track.scrollLeft) track.scrollTo({ left });
+        else if (right > track.scrollLeft + track.clientWidth) track.scrollTo({ left: right - track.clientWidth });
+      }
+      const count = root.querySelector('[data-slot-count]');
+      if (count) count.textContent = String(current + 1).padStart(2, '0');
       if (focus) slots[current]?.focus({ preventScroll: true });
     };
 
@@ -197,11 +208,36 @@ const primaryLink = (p: (typeof projects)[number]) => p.repoUrl ?? p.itchUrl ?? 
     margin-top: 1.25rem;
   }
 
+  /* Escritorio: carrusel con 3 ranuras visibles; desplaza para mostrar la seleccionada */
   @media (min-width: 768px) {
     .slots {
-      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      display: flex;
       gap: 0;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-block: 6px;
     }
+
+    .slots::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slots > li {
+      flex: 0 0 calc(100% / 3);
+      scroll-snap-align: start;
+    }
+  }
+
+  .slots-count {
+    margin-top: 0.3rem;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: #b9b4aa;
   }
 
   .slot {

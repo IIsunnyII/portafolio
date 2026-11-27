@@ -32,6 +32,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - **Regla de botones (petición del usuario):** nada de botones duplicados que hagan lo mismo. La fila de pistas de la pantalla (B Volver, LB/RB, ◀▶) es la única para esas acciones; las fichas no llevan «B Cerrar», Habilidades no lleva «B Menú principal», y Proyectos no muestra «A Abrir» (el enlace del detalle ya lo hace; el glifo A de la ranura indica el atajo). Los atajos de teclado/mando siguen activos.
 
+- **Contenido = CV «Ingeniero de Sistemas Jr. · Desarrollador Fullstack» (nov 2026):** role «Desarrollador Fullstack» + `rank` «Ingeniero de Sistemas Jr.» (fila «Rango» en Acerca de Mí); estado «Disponible para home office»; habilidades según el CV (+ grupo «Otras herramientas» con lo que respaldan los proyectos: TypeScript, Astro, Git, GitHub Actions, Unity, C#). Se quitaron .NET, Docker, Azure SQL y Blender (no están en el CV). 5 proyectos: consultoría (Astro/TS/CI), Moria MKT, SQL Server (UT Cancún), Don't Pet Me, este portafolio. Teléfono y dirección siguen fuera.
+- **Proyectos con >3 elementos:** en ≥768px las ranuras son un carrusel (3 visibles, scroll-snap, sin barra) que se desplaza siguiendo la selección; contador «NN / NN». El OG (`npm run og`) tiene textos fijos en scripts/og-image.swift: actualizarlos si cambia el rol o el stack, y regenerar `public/assets/projects/portafolio.jpg` desde el OG.
+
 ## Aprendizajes y errores a evitar
 - Tailwind 4 no usa `tailwind.config.js`: los tokens van en `@theme` dentro del CSS.
 - El preflight de Tailwind pone `margin: 0` a `<dialog>`: añadir `margin: auto` para centrarlo. No poner clases `flex/grid` en el `<dialog>` (anulan el `display: none` cerrado); usar un contenedor interno.

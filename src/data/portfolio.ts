@@ -1,5 +1,5 @@
 /**
- * Datos del portafolio — basados en el CV de Ahuizotl Morales.
+ * Datos del portafolio — basados en el CV de Ahuizotl Morales (Ingeniero de Sistemas Jr. · Desarrollador Fullstack).
  */
 
 export type MenuId = 'about' | 'projects' | 'skills' | 'contact';
@@ -19,6 +19,8 @@ export interface Profile {
   role: string;
   location: string;
   summary: string;
+  /** Rango / puesto formal (p. ej. «Ingeniero de Sistemas Jr.») */
+  rank?: string;
   /** Estado mostrado en el HUD (p. ej. disponibilidad) */
   status: string;
   avatar?: string;
@@ -74,17 +76,39 @@ export const menu: MenuItem[] = [
 
 export const profile: Profile = {
   name: 'Ahuizotl Morales',
-  role: 'Desarrollador Backend',
+  role: 'Desarrollador Fullstack',
+  rank: 'Ingeniero de Sistemas Jr.',
   location: 'Cancún, México',
   summary:
-    'Desarrollador backend enfocado en el diseño y desarrollo de bases de datos. Realizo pruebas para garantizar el correcto funcionamiento de cada sistema, creo wireframes y prototipos, y mantengo una comunicación clara para entregar los proyectos a tiempo. Actualmente curso la Ingeniería en Desarrollo de Software y Gestión en la Universidad Tecnológica de Cancún.',
-  status: 'Abierto a nuevas oportunidades',
+    'T.S.U. titulado en Desarrollo de Software y estudiante de Ingeniería en Desarrollo de Software y Gestión. Me enfoco en diseñar bases de datos relacionales, escribir consultas SQL (SQL Server y MySQL) y conectarlas con el backend y con interfaces en HTML5, CSS y JavaScript. Uso asistentes de IA a diario para acelerar el desarrollo y depurar código. Busco aportar en desarrollo, optimización y soporte de sistemas.',
+  status: 'Disponible para home office',
   avatar: '/assets/avatar.jpg',
   metaDescription:
-    'Ahuizotl Morales, desarrollador backend en Cancún: bases de datos, C#/.NET, Python y desarrollo web. Proyectos, experiencia y contacto.',
+    'Ahuizotl Morales, desarrollador fullstack en Cancún: bases de datos SQL Server y MySQL, Python, Node.js y React. Proyectos, experiencia y contacto.',
 };
 
 export const projects: Project[] = [
+  {
+    title: 'Sitio web de consultoría de software',
+    kind: 'Web · Trabajo en equipo',
+    description:
+      'Sitio de una consultoría de software desarrollado en equipo con ramas, pull requests revisados y CI en GitHub Actions; Lighthouse 100 y despliegue en GitHub Pages.',
+    stack: ['Astro', 'Tailwind CSS', 'TypeScript', 'GitHub Actions'],
+  },
+  {
+    title: 'Sitio de eventos — Moria MKT',
+    kind: 'Web · Backend',
+    description:
+      'Base de datos en MySQL y lógica de backend con Python y Node.js para gestionar eventos y actividades recreativas, conectada con el frontend y probada para asegurar su funcionamiento.',
+    stack: ['MySQL', 'Python', 'Node.js', 'JavaScript'],
+  },
+  {
+    title: 'Bases de datos en SQL Server',
+    kind: 'Bases de datos · Académico',
+    description:
+      'Proyecto en la Universidad Tecnológica de Cancún: creación de tablas y relaciones, y consultas SQL para obtener y revisar información.',
+    stack: ['SQL Server', 'Consultas SQL'],
+  },
   {
     title: "Don't Pet Me",
     kind: 'Videojuego 3D',
@@ -95,18 +119,11 @@ export const projects: Project[] = [
     // itchUrl: 'https://<usuario>.itch.io/dont-pet-me',
   },
   {
-    title: 'Sitio de eventos — Moria MKT',
-    kind: 'Web · Backend',
-    description:
-      'Base de datos de un sitio web para la organización de eventos y actividades recreativas, y su conexión con el frontend para presentar la información.',
-    stack: ['MySQL', 'MySQL Workbench', 'JavaScript'],
-  },
-  {
     title: 'Portafolio interactivo',
     kind: 'Web · Frontend',
     description:
-      'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones modales.',
-    stack: ['Astro', 'Tailwind CSS'],
+      'Este sitio: un menú estilo consola con navegación por teclado, mouse y control (Gamepad API), fondo animado por capas y secciones a pantalla completa.',
+    stack: ['Astro', 'Tailwind CSS', 'TypeScript'],
     image: '/assets/projects/portafolio.jpg',
     repoUrl: 'https://github.com/IIsunnyII/portafolio',
     liveUrl: 'https://ahuizotl-morales.vercel.app',
@@ -115,24 +132,28 @@ export const projects: Project[] = [
 
 export const skills: SkillGroup[] = [
   {
-    category: 'Backend y datos',
-    items: ['C#', '.NET', 'Python', 'MySQL', 'MySQL Workbench', 'Azure SQL', 'Diseño de bases de datos', 'Pruebas'],
+    category: 'Bases de datos',
+    items: ['SQL Server', 'MySQL', 'MySQL Workbench', 'Diseño de esquemas relacionales', 'Consultas SQL'],
   },
-  { category: 'Frontend', items: ['JavaScript', 'React', 'Astro', 'Tailwind CSS'] },
-  { category: 'DevOps y herramientas', items: ['Docker', 'Git'] },
-  { category: 'Videojuegos y 3D', items: ['Unity', 'Blender'] },
-  { category: 'Diseño UX/UI', items: ['Investigación de usuarios', 'Diseño de interfaz (UI)', 'Wireframes', 'Prototipado'] },
-  { category: 'Habilidades blandas', items: ['Colaboración', 'Comunicación', 'Entrega a tiempo'] },
+  { category: 'Frontend', items: ['HTML5', 'CSS', 'JavaScript', 'React', 'Tailwind CSS', 'Wireframes y prototipos'] },
+  { category: 'Backend', items: ['Python', 'Node.js', 'Conexión backend–frontend'] },
+  { category: 'Inteligencia artificial', items: ['Ingeniería de prompts con asistentes de IA'] },
+  { category: 'Otras herramientas', items: ['TypeScript', 'Astro', 'Git', 'GitHub Actions', 'Unity', 'C#'] },
+  {
+    category: 'Habilidades profesionales',
+    items: ['Comunicación', 'Trabajo en equipo', 'Entrega en tiempo', 'Investigación de usuarios', 'Diseño UI'],
+  },
 ];
 
 export const experience: Experience[] = [
   {
     company: 'Moria MKT',
-    position: 'Desarrollo Backend',
+    position: 'Desarrollador Backend',
     period: 'May 2025 — Jul 2025',
     highlights: [
-      'Desarrollo de la base de datos de un sitio web enfocado en la organización de eventos y actividades recreativas.',
-      'Implementación y conexión con el frontend para la presentación de la información.',
+      'Diseñé y desarrollé la base de datos en MySQL de un sitio web para la organización de eventos y actividades recreativas.',
+      'Desarrollé la lógica del backend con Python y Node.js para gestionar la información de eventos y actividades.',
+      'Conecté el backend con el frontend y realicé pruebas para asegurar su correcto funcionamiento.',
     ],
   },
 ];
@@ -141,17 +162,12 @@ export const education: Education[] = [
   {
     title: 'Ingeniería en Desarrollo de Software y Gestión',
     institution: 'Universidad Tecnológica de Cancún',
-    period: '2025 — Presente',
+    period: '2025 — En curso',
   },
   {
-    title: 'TSU en Desarrollo de Software',
+    title: 'T.S.U. en Desarrollo de Software (Titulado)',
     institution: 'Universidad Tecnológica de Cancún',
     period: '2023 — 2025',
-  },
-  {
-    title: 'The Cybersecurity Landscape',
-    institution: 'Cisco Networking Academy',
-    period: '2026',
   },
   {
     title: 'Python — principiante e intermedio',
@@ -162,6 +178,11 @@ export const education: Education[] = [
     title: 'JavaScript — principiante e intermedio',
     institution: 'Cisco Networking Academy',
     period: '2025 — 2026',
+  },
+  {
+    title: 'The Cybersecurity Landscape',
+    institution: 'Cisco Networking Academy',
+    period: '2026',
   },
 ];
 

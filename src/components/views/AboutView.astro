@@ -13,6 +13,7 @@ const firstYear = Math.min(...education.map((e) => Number.parseInt(e.period, 10)
 const left = [
   { k: 'Nombre', v: profile.name },
   { k: 'Clase', v: profile.role },
+  ...(profile.rank ? [{ k: 'Rango', v: profile.rank }] : []),
   { k: 'Zona', v: profile.location },
   { k: 'Estado', v: profile.status },
 ];
