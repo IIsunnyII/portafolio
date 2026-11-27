@@ -24,6 +24,8 @@ export interface Profile {
   /** Estado mostrado en el HUD (p. ej. disponibilidad) */
   status: string;
   avatar?: string;
+  /** PDF del CV descargable desde el menú (en /public) */
+  cvUrl?: string;
   /** Descripción corta (≤155 caracteres) para buscadores y vistas previas */
   metaDescription: string;
 }
@@ -83,6 +85,7 @@ export const profile: Profile = {
     'T.S.U. titulado en Desarrollo de Software y estudiante de Ingeniería en Desarrollo de Software y Gestión. Me enfoco en diseñar bases de datos relacionales, escribir consultas SQL (SQL Server y MySQL) y conectarlas con el backend y con interfaces en HTML5, CSS y JavaScript. Uso asistentes de IA a diario para acelerar el desarrollo y depurar código. Busco aportar en desarrollo, optimización y soporte de sistemas.',
   status: 'Disponible para home office',
   avatar: '/assets/avatar.jpg',
+  cvUrl: '/assets/cv/CV_Ahuizotl_Morales.pdf',
   metaDescription:
     'Ahuizotl Morales, desarrollador fullstack en Cancún: bases de datos SQL Server y MySQL, Python, Node.js y React. Proyectos, experiencia y contacto.',
 };

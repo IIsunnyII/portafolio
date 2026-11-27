@@ -114,6 +114,7 @@ export function initMenu(): void {
         break;
       case 'x':
         if (inView) shortcut('X');
+        else document.querySelector<HTMLElement>('[data-cv]')?.click();
         break;
       case 'y':
         if (inView) shortcut('Y');
@@ -177,7 +178,7 @@ export function initMenu(): void {
     else if (!inView && (key === 'enter' || key === ' ') && !onMenuItem) action = 'select';
     else if (inView && key === 'backspace') action = 'back';
     else if (inView && key === 'a') action = 'select';
-    else if (inView && key === 'x') action = 'x';
+    else if (key === 'x') action = 'x';
     else if (inView && key === 'y') action = 'y';
     else if (inView && key === 'arrowleft') action = 'left';
     else if (inView && key === 'arrowright') action = 'right';

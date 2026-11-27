@@ -1,5 +1,6 @@
 ---
 /** Barra inferior de controles estilo consola. Los botones son clicables. */
+import { profile } from '../../data/portfolio';
 import XboxButton from './XboxButton.astro';
 
 interface Props {
@@ -25,6 +26,16 @@ const { mode = 'menu' } = Astro.props;
           <button type="button" class="hint" data-action="select">
             <XboxButton btn="A" /> Seleccionar
           </button>
+          <span class="lbrb">
+            <button type="button" class="hint" data-action="prev" aria-label="Sección anterior">
+              <XboxButton btn="LB" />
+            </button>
+            <span class="slash" aria-hidden="true">/</span>
+            <button type="button" class="hint" data-action="next" aria-label="Sección siguiente">
+              <XboxButton btn="RB" />
+            </button>
+            <span class="hint">Sección</span>
+          </span>
         </>
       ) : (
         <button type="button" class="hint" data-action="back">
@@ -34,16 +45,28 @@ const { mode = 'menu' } = Astro.props;
     }
   </div>
 
-  <div class="group">
-    <button type="button" class="hint" data-action="prev" aria-label="Sección anterior">
-      <XboxButton btn="LB" />
-    </button>
-    <span class="slash" aria-hidden="true">/</span>
-    <button type="button" class="hint" data-action="next" aria-label="Sección siguiente">
-      <XboxButton btn="RB" />
-    </button>
-    <span class="hint">Sección</span>
-  </div>
+  {
+    mode === 'menu' ? (
+      profile.cvUrl && (
+        <div class="group">
+          <a class="hint" href={profile.cvUrl} download="CV_Ahuizotl_Morales.pdf" data-cv aria-keyshortcuts="X">
+            <XboxButton btn="X" /> CV descargable
+          </a>
+        </div>
+      )
+    ) : (
+      <div class="group">
+        <button type="button" class="hint" data-action="prev" aria-label="Sección anterior">
+          <XboxButton btn="LB" />
+        </button>
+        <span class="slash" aria-hidden="true">/</span>
+        <button type="button" class="hint" data-action="next" aria-label="Sección siguiente">
+          <XboxButton btn="RB" />
+        </button>
+        <span class="hint">Sección</span>
+      </div>
+    )
+  }
 </div>
 
 <style>
@@ -80,19 +103,28 @@ const { mode = 'menu' } = Astro.props;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
   }
 
-  button.hint {
+  .lbrb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  button.hint,
+  a.hint {
     cursor: pointer;
     transition:
       color 0.15s,
       transform 0.15s;
   }
 
-  button.hint:hover {
+  button.hint:hover,
+  a.hint:hover {
     color: #fff;
     transform: translateY(-1px);
   }
 
-  button.hint:focus-visible {
+  button.hint:focus-visible,
+  a.hint:focus-visible {
     outline: 2px solid var(--color-bone);
     outline-offset: 3px;
   }
